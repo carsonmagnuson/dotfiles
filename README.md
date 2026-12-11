@@ -71,6 +71,20 @@ Remove a package's links with `stow -D -t ~ <pkg>`; re-link after adding files w
 | `gtk` | GTK 3/4 `settings.ini`, default cursor |
 | `x11` | `~/.Xresources` |
 
+## Neovim
+
+Plugins are managed by lazy.nvim, which bootstraps itself on first launch: open nvim and let it run,
+then check `:Lazy` / `:Mason`. The first launch errors briefly until lazy finishes cloning; restart once.
+
+- **ripgrep** is required, or `<leader>fs` (telescope live_grep) silently does nothing.
+- **gcc** (base-devel / build-essential) is needed for treesitter to compile parsers.
+- **node via nvm** must exist before Mason can install `ts_ls` / prettier: install nvm first, then open nvim.
+- **unzip + curl**: Mason needs them to unpack packages.
+- **OCaml**: `ocamllsp` comes from opam per switch (`opam install ocaml-lsp-server ocamlformat`), not Mason.
+- **Lean**: lean.nvim expects `elan` on PATH; it only loads on `.lean` files.
+- **WSL**: apt's neovim is ancient (use `ppa:neovim-ppa/unstable`), and clipboard yank/paste needs
+  `win32yank` or `clip.exe` on PATH.
+
 ## Not in the repo
 
 - Wallpapers: images live in `~/Pictures/wallpapers`; `wall` restores the last pick at login.
