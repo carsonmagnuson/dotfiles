@@ -1,0 +1,77 @@
+# Starship — Catppuccin Macchiato, two-line, minimal
+format = """
+[╭─](overlay0)$os$directory$git_branch$git_status$nodejs$python$rust$golang$cmd_duration
+[╰─](overlay0)$character"""
+add_newline = true
+palette = "macchiato"
+
+[os]
+disabled = false
+style = "mauve"
+[os.symbols]
+Arch = " "
+
+[directory]
+style = "bold lavender"
+truncation_length = 4
+truncate_to_repo = true
+read_only = " 󰌾"
+
+[git_branch]
+symbol = " "
+style = "mauve"
+format = "[on](overlay0) [$symbol$branch]($style) "
+
+[git_status]
+style = "peach"
+
+[cmd_duration]
+min_time = 2000
+style = "yellow"
+format = "[took](overlay0) [$duration]($style)"
+
+[character]
+success_symbol = "[❯](mauve)"
+error_symbol = "[❯](red)"
+vimcmd_symbol = "[❮](green)"
+
+[nodejs]
+symbol = " "
+style = "green"
+[python]
+symbol = " "
+style = "yellow"
+[rust]
+symbol = " "
+style = "peach"
+[golang]
+symbol = " "
+style = "teal"
+
+[palettes.macchiato]
+rosewater = "#f4dbd6"
+flamingo = "#f0c6c6"
+pink = "#f5bde6"
+mauve = "#c6a0f6"
+red = "#ed8796"
+maroon = "#ee99a0"
+peach = "#f5a97f"
+yellow = "#eed49f"
+green = "#a6da95"
+teal = "#8bd5ca"
+sky = "#91d7e3"
+sapphire = "#7dc4e4"
+blue = "#8aadf4"
+lavender = "#b7bdf8"
+text = "#cad3f5"
+subtext1 = "#b8c0e0"
+subtext0 = "#a5adcb"
+overlay2 = "#939ab7"
+overlay1 = "#8087a2"
+overlay0 = "#6e738d"
+surface2 = "#5b6078"
+surface1 = "#494d64"
+surface0 = "#363a4f"
+base = "#24273a"
+mantle = "#1e2030"
+crust = "#181926"

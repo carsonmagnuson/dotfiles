@@ -1,0 +1,93 @@
+/* swaync — Catppuccin Macchiato, mauve accent. Stock stylesheet + overrides (survives swaync updates). */
+@import url("file:///etc/xdg/swaync/style.css");
+
+:root {
+  --cc-bg: rgb(30, 32, 48);                /* mantle; GTK4 layer gets no compositor blur, so keep it solid */
+  --noti-border-color: rgba(198, 160, 246, 0.35);
+  --noti-bg: 36, 39, 58;                         /* base */
+  --noti-bg-alpha: 0.95;
+  --noti-bg-darker: #1e2030;
+  --noti-bg-hover: #363a4f;
+  --noti-bg-focus: rgba(198, 160, 246, 0.15);
+  --noti-close-bg: rgba(237, 135, 150, 0.18);
+  --noti-close-bg-hover: rgba(237, 135, 150, 0.45);
+  --text-color: #cad3f5;
+  --text-color-disabled: #6e738d;
+  --bg-selected: #c6a0f6;
+  --border-radius: 14px;
+  --notification-icon-size: 72px;
+  --font-size-body: 14px;
+  --font-size-summary: 15px;
+}
+
+* { font-family: "Agave Nerd Font", "HanaMinA", "Noto Color Emoji", sans-serif; }
+
+/* the sidebar */
+.control-center {
+  background: var(--cc-bg);
+  border: 2px solid rgba(198, 160, 246, 0.55);
+  border-radius: 18px;
+  padding: 6px;
+}
+
+/* popups and cards */
+.notification-row .notification-background .notification {
+  border: 1px solid var(--noti-border-color);
+  border-radius: var(--border-radius);
+}
+.notification-row .notification-background .notification.critical {
+  border: 2px solid #ed8796;
+}
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .summary { color: #c6a0f6; font-weight: bold; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .time    { color: #6e738d; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .text-box .body    { color: #cad3f5; }
+.notification-row .notification-background .notification .notification-default-action .notification-content .image { border-radius: 12px; }
+progressbar progress   { background: #c6a0f6; border-radius: 6px; }
+progressbar trough     { background: #363a4f; border-radius: 6px; }
+
+/* big kanji header */
+.widget-label > label {
+  font-family: "HanaMinA";
+  font-size: 30px;
+  color: #c6a0f6;
+  letter-spacing: 6px;
+  margin: 10px 0 4px @@CC_LABEL_MARGIN@@px;   /* GTK labels ignore text-align: centre it by hand in the 460px panel */
+}
+
+.widget-title > label { color: #b7bdf8; font-size: 15px; font-weight: bold; }
+.widget-title > button {
+  background: rgba(198, 160, 246, 0.12); color: #c6a0f6;
+  border: 1px solid rgba(198, 160, 246, 0.4); border-radius: 10px;
+}
+.widget-title > button:hover { background: rgba(198, 160, 246, 0.3); }
+
+.widget-dnd > label { color: #a5adcb; }
+.widget-dnd > switch { border-radius: 12px; background: #363a4f; }
+.widget-dnd > switch:checked { background: #ed8796; }
+.widget-dnd > switch slider { border-radius: 10px; background: #cad3f5; }
+
+/* quick buttons */
+.widget-buttons-grid { background: transparent; padding: 4px 2px; }
+.widget-buttons-grid > flowbox > flowboxchild { margin: 0 2px; }
+.widget-buttons-grid > flowbox > flowboxchild > button {
+  background: #24273a; color: #cad3f5;
+  border: 1px solid #363a4f; border-radius: 12px;
+  min-height: 44px; min-width: 48px; padding: 0; font-size: 20px;
+}
+.widget-buttons-grid > flowbox > flowboxchild > button:hover {
+  background: rgba(198, 160, 246, 0.25); border-color: #c6a0f6;
+}
+.widget-buttons-grid > flowbox > flowboxchild > button.toggle:checked {
+  background: #c6a0f6; color: #181926;
+}
+
+/* now playing + volume */
+.widget-mpris .widget-mpris-player {
+  background: rgba(36, 39, 58, 0.9); border: 1px solid rgba(245, 189, 230, 0.4); border-radius: 14px;
+}
+.widget-mpris .widget-mpris-title    { color: #f5bde6; font-weight: bold; }
+.widget-mpris .widget-mpris-subtitle { color: #b7bdf8; }
+.widget-volume { background: rgba(36, 39, 58, 0.6); border-radius: 12px; color: #c6a0f6; }
+.widget-volume trough, .per-app-volume trough { background: #363a4f; }
+.widget-volume highlight, .per-app-volume highlight { background: #c6a0f6; }
+.widget-volume slider, .per-app-volume slider { background: #c6a0f6; border: none; box-shadow: none; }

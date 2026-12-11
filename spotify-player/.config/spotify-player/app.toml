@@ -1,0 +1,36 @@
+# spotify_player — Catppuccin Macchiato. Super+Shift+n toggles it (Hyprland scratchpad).
+theme = "catppuccin_macchiato"
+
+# Login: spotify_player's built-in client ID is ncspot's, and ncspot changed its registered redirect
+# path (Dec 2026), so login fails with "redirect_uri: Not matching configuration". Use your own app
+# from developer.spotify.com (redirect URI http://127.0.0.1:8989/login); its Client ID lives outside
+# the repo in ~/.local/share/spotify-player/client_id.
+client_id_command = { command = "sh", args = ["-c", "cat \"$HOME/.local/share/spotify-player/client_id\""] }
+login_redirect_uri = "http://127.0.0.1:8989/login"
+# the ncspot fallback client has the broken redirect hard-coded, so don't route anything through it
+ncspot_only_get_endpoints = []
+border_type = "Rounded"
+progress_bar_type = "Line"
+playback_format = """
+{status} {track} • {artists} {liked}
+{album} • {genres}
+{metadata}"""
+play_icon = "󰐊"
+pause_icon = "󰏤"
+liked_icon = "󰋑"
+enable_audio_visualization = true
+# track-change notifications come from ~/.local/bin/music-notify (covers the Spotify app too)
+enable_notify = false
+enable_media_control = true
+seek_duration_secs = 10
+
+[device]
+name = "spotify-player (arch)"
+device_type = "computer"
+volume = 70
+bitrate = 320
+normalization = true
+
+[layout]
+playback_window_position = "Top"
+playback_window_height = 8

@@ -1,0 +1,22 @@
+#!/bin/bash
+# habit — tick off today's habits from anywhere (Super+u). Data: ~/.local/share/habits/habits.json
+D=~/.config/eww/scripts/dash.py
+ON=$'\U000F05E0' OFF=$'\U000F0130' FIRE=$'\U000F0238'   # check-circle, circle-outline, fire
+refresh() { "$D" refresh habits >/dev/null 2>&1; }
+while true; do
+  rows=$("$D" list | awk -F'\t' -v on="$ON" -v off="$OFF" -v fire="$FIRE" '{ printf "%s  %s%s\n", ($2 ? on : off), $1, ($3 ? "   " fire " " $3 : "") }')
+  pick=$(printf '%s\n%s\n%s\n' "$rows" "+  new habit…" "−  remove a habit…" | sed '/^$/d' |
+    rofi -dmenu -i -p "󰄲  habits $(date '+%a %d')" -theme-str 'window { width: 520px; }') || exit 0
+  case "$pick" in
+    "+  new habit…")
+      name=$(rofi -dmenu -p "new habit" -theme-str 'window { width: 520px; } listview { lines: 0; }' </dev/null) &&
+        [ -n "$name" ] && "$D" add "$name" ;;
+    "−  remove a habit…")
+      name=$("$D" list | cut -f1 | rofi -dmenu -i -p "remove" -theme-str 'window { width: 520px; }') &&
+        [ -n "$name" ] && "$D" remove "$name" ;;
+    *)
+      name=$(printf '%s' "$pick" | sed -E "s/^[^ ]+  //; s/   $FIRE [0-9]+\$//")
+      "$D" toggle "$name" ;;
+  esac
+  refresh
+done

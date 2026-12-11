@@ -1,0 +1,44 @@
+[[themes]]
+name = "catppuccin_macchiato"
+
+[themes.palette]
+background = "#24273a"
+foreground = "#cad3f5"
+black = "#494d64"
+red = "#ed8796"
+green = "#a6da95"
+yellow = "#eed49f"
+blue = "#8aadf4"
+magenta = "#c6a0f6"
+cyan = "#8bd5ca"
+white = "#b8c0e0"
+bright_black = "#5b6078"
+bright_red = "#ed8796"
+bright_green = "#a6da95"
+bright_yellow = "#eed49f"
+bright_blue = "#8aadf4"
+bright_magenta = "#f5bde6"
+bright_cyan = "#8bd5ca"
+bright_white = "#a5adcb"
+
+[themes.component_style]
+block_title = { fg = "#c6a0f6", modifiers = ["Bold"] }
+border = { fg = "#494d64" }
+playback_status = { fg = "#c6a0f6", modifiers = ["Bold"] }
+playback_track = { fg = "#cad3f5", modifiers = ["Bold"] }
+playback_artists = { fg = "#f5bde6", modifiers = ["Bold"] }
+playback_album = { fg = "#b7bdf8", modifiers = ["Italic"] }
+playback_genres = { fg = "#6e738d", modifiers = ["Italic"] }
+playback_metadata = { fg = "#6e738d" }
+playback_progress_bar = { fg = "#c6a0f6" }
+playback_progress_bar_unfilled = { fg = "#363a4f" }
+current_playing = { fg = "#a6da95", modifiers = ["Bold"] }
+page_desc = { fg = "#8aadf4", modifiers = ["Bold"] }
+playlist_desc = { fg = "#6e738d", modifiers = ["Dim"] }
+table_header = { fg = "#8aadf4", modifiers = ["Bold"] }
+selection = { fg = "#24273a", bg = "#c6a0f6", modifiers = ["Bold"] }
+secondary_row = { bg = "#1e2030" }
+like = { fg = "#ed8796" }
+lyrics_played = { fg = "#6e738d" }
+lyrics_playing = { fg = "#c6a0f6", modifiers = ["Bold"] }
+visualization = { low = "#8aadf4", mid = "#c6a0f6", high = "#f5bde6" }

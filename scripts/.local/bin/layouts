@@ -1,0 +1,118 @@
+#!/usr/bin/env python3
+"""layouts: one-key app layouts for Hyprland (Super+t).
+
+layouts            rofi menu of layouts (● = active)
+layouts NAME       toggle NAME: gather/open its apps; run again to close the ones it opened
+layouts --login    apply the layout named in "login" (Hyprland autostart)
+Presets: ~/.config/hypr/layouts.json
+"""
+import json, os, re, subprocess, sys, time
+
+CONF = os.path.expanduser("~/.config/hypr/layouts.json")
+STATE = os.path.expanduser("~/.cache/layouts")
+os.makedirs(STATE, exist_ok=True)
+
+def hypr(lua):
+    subprocess.run(["hyprctl", "dispatch", lua], capture_output=True)
+
+def clients():
+    return json.loads(subprocess.run(["hyprctl", "clients", "-j"], capture_output=True, text=True).stdout)
+
+def find(app):
+    """windows matching an app entry: "class" regex, plus optional "title" / "not_title" regexes
+    (e.g. Obsidian's popped-out graph window vs its main window). Old state files store a class string."""
+    if isinstance(app, str):
+        app = {"class": app}
+    return [c for c in clients() if re.search(app["class"], c["class"])
+            and ("title" not in app or re.search(app["title"], c["title"]))
+            and ("not_title" not in app or not re.search(app["not_title"], c["title"]))]
+
+def notify(msg):
+    subprocess.run(["notify-send", "-a", "layouts", "-u", "low", "-i", "view-grid", "layouts", msg])
+
+SESSION = os.environ.get("HYPRLAND_INSTANCE_SIGNATURE", "")
+
+def state_file(name):
+    return os.path.join(STATE, name + ".json")
+
+def apply(name, lay):
+    launched, pending = [], []
+    for app in lay["apps"]:
+        ws = app["workspace"]
+        found = find(app)
+        if found:
+            for c in found:
+                hypr(f'hl.dsp.window.move({{ window = "address:{c["address"]}", workspace = {ws}, follow = false }})')
+        else:
+            if app.get("cmd"):     # no cmd = this window comes with another app (Obsidian's graph)
+                hypr(f'hl.dsp.exec_cmd({json.dumps(app["cmd"])}, {{ workspace = "{ws} silent" }})')
+                launched.append({k: app[k] for k in ("class", "title", "not_title") if k in app})
+            pending.append(app)
+    # some apps (Spotify) have their own workspace rule or map late: wait, then put them in place
+    deadline = time.time() + 20
+    while pending and time.time() < deadline:
+        time.sleep(0.5)
+        for app in pending[:]:
+            for c in find(app):
+                if c["workspace"].get("id") != app["workspace"]:
+                    hypr(f'hl.dsp.window.move({{ window = "address:{c["address"]}", workspace = {app["workspace"]}, follow = false }})')
+                pending.remove(app); break
+    # remember the exact windows (not just class names), and which Hyprland session they belong to:
+    # closing by class would also close windows of the same app the user opened themselves
+    addrs = [c["address"] for pat in launched for c in find(pat)]
+    json.dump({"session": SESSION, "launched": launched, "addresses": addrs}, open(state_file(name), "w"))
+    # show each used workspace on its monitor, then hand focus back
+    here = json.loads(subprocess.run(["hyprctl", "activeworkspace", "-j"], capture_output=True, text=True).stdout)["id"]
+    for ws in sorted({a["workspace"] for a in lay["apps"]} - {here}):
+        hypr(f"hl.dsp.focus({{ workspace = {ws} }})")
+    hypr(f"hl.dsp.focus({{ workspace = {here} }})")
+    notify(f"{lay['label']}  on")
+
+def active(name):
+    """layout is on in *this* session (state files in ~/.cache outlive a logout/reboot)"""
+    try:
+        st = json.load(open(state_file(name)))
+    except (OSError, ValueError):
+        return None
+    if st.get("session") != SESSION:
+        os.remove(state_file(name))           # left over from an earlier login: it's off
+        return None
+    return st
+
+def close(name, lay):
+    st = active(name) or {}
+    alive = {c["address"] for c in clients()}
+    for a in st.get("addresses", []):
+        if a in alive:
+            hypr(f'hl.dsp.window.close({{ window = "address:{a}" }})')
+    if os.path.exists(state_file(name)):
+        os.remove(state_file(name))
+    notify(f"{lay['label']}  off" + ("" if st.get("launched") else " (nothing it opened to close)"))
+
+def toggle(name, conf):
+    lay = conf["layouts"].get(name)
+    if not lay:
+        sys.exit(f"no layout {name!r}")
+    (close if active(name) else apply)(name, lay)
+
+def menu(conf):
+    rows, names = [], []
+    for name, lay in conf["layouts"].items():
+        on = active(name) is not None
+        apps = ", ".join(sorted({re.sub(r"[^a-zA-Z-]", "", a["class"].split("|")[0]) for a in lay["apps"]}))
+        rows.append(f"{'●' if on else '○'}  {lay['label']}   <span alpha='55%'>{apps}</span>"); names.append(name)
+    r = subprocess.run(["rofi", "-dmenu", "-i", "-markup-rows", "-format", "i", "-p", "󰕰  layouts",
+                        "-theme-str", "window { width: 640px; } listview { lines: %d; }" % len(rows)],
+                       input="\n".join(rows), capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        toggle(names[int(r.stdout)], conf)
+
+conf = json.load(open(CONF))
+arg = sys.argv[1] if len(sys.argv) > 1 else None
+if arg == "--login":
+    for f in os.listdir(STATE): os.remove(os.path.join(STATE, f))   # fresh session: nothing is "on"
+    if conf.get("login"): toggle(conf["login"], conf)
+elif arg:
+    toggle(arg, conf)
+else:
+    menu(conf)

@@ -1,0 +1,10 @@
+# warpd — keyboard mouse.  Super+u: hint-click   Super+i: normal (vim) cursor mode   Super+g: grid
+hint_activation_key: M-u
+activation_key: M-i
+grid_activation_key: M-g
+hint_bgcolor: #C6A0F6
+hint_fgcolor: #1E2030
+hint_border_radius: 6
+cursor_color: #ED8796
+grid_color: #C6A0F6
+hint_font: Agave Nerd Font

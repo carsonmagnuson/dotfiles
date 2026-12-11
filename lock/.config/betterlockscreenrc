@@ -1,0 +1,32 @@
+# betterlockscreen — catppuccin macchiato. Image comes from `wall` (~/.cache/wall/root.png, spanned).
+display_on=0
+span_image=true
+lock_timeout=300
+dim_level=45
+blur_level=1
+quiet=true
+
+font="Agave Nerd Font"
+locktext="領域展開 — type password"
+time_format="%H:%M"
+veriftext="Verifying…"
+wrongtext="Wrong password"
+
+loginbox=24273acc
+loginshadow=00000000
+bgcolor=1e2030ff
+ringcolor=c6a0f6ff
+insidecolor=24273a99
+separatorcolor=00000000
+ringvercolor=8aadf4ff
+insidevercolor=24273acc
+ringwrongcolor=ed8796ff
+insidewrongcolor=ed879633
+timecolor=cad3f5ff
+greetercolor=b7bdf8ff
+layoutcolor=a5adcbff
+keyhlcolor=a6da95ff
+bshlcolor=ed8796ff
+verifcolor=8aadf4ff
+wrongcolor=ed8796ff
+modifcolor=f5a97fff

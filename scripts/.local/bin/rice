@@ -1,0 +1,522 @@
+#!/usr/bin/env python3
+"""rice: switch the whole desktop theme (wallpaper + colours + kanji) in one go.
+
+rice                 picker (rofi grid of theme previews; Super+Shift+t)
+rice apply NAME      apply a theme and reload everything live
+rice wallpaper       re-apply the current theme's wallpaper (used by `wall --restore` at login)
+rice preview NAME    apply NAME and save a screenshot of the centre screen as its preview card
+rice list            list themes
+rice render NAME     only write NAME's themed config files (no reloads, no wallpaper; used by install.sh)
+rice sddm            rebuild only the login screen (after extras/sddm-setup.sh)
+
+Themes: ~/.config/rice/themes/<name>/theme.toml. Every themed config has a source file next to it
+(e.g. waybar/style.src.css) written in Catppuccin Macchiato; rice writes the live file by swapping each
+palette colour for the theme's colour and filling @@TOKENS@@ (kanji, lock text).
+"""
+import glob, json, os, re, shutil, subprocess, sys, tomllib
+
+HOME = os.path.expanduser("~")
+CFG = f"{HOME}/.config"
+THEMES = f"{CFG}/rice/themes"
+STATE = f"{HOME}/.local/state/rice"
+WALLCACHE = f"{HOME}/.cache/wall"
+os.makedirs(STATE, exist_ok=True)
+
+# Catppuccin Macchiato: the palette every source file is written in
+MACCHIATO = dict(
+    rosewater="f4dbd6", flamingo="f0c6c6", pink="f5bde6", mauve="c6a0f6", red="ed8796", maroon="ee99a0",
+    peach="f5a97f", yellow="eed49f", green="a6da95", teal="8bd5ca", sky="91d7e3", sapphire="7dc4e4",
+    blue="8aadf4", lavender="b7bdf8", text="cad3f5", subtext1="b8c0e0", subtext0="a5adcb", overlay2="939ab7",
+    overlay1="8087a2", overlay0="6e738d", surface2="5b6078", surface1="494d64", surface0="363a4f",
+    base="24273a", mantle="1e2030", crust="181926", shadow="11111b")
+NEUTRALS = ["shadow", "crust", "mantle", "base", "surface0", "surface1", "surface2", "overlay0", "overlay1",
+            "overlay2", "subtext0", "subtext1", "text"]
+ROLES = dict(accent="mauve", accent2="pink", accent3="blue", accent4="lavender")
+
+# source → live file, relative to ~/.config
+TARGETS = [
+    ("waybar/style.src.css", "waybar/style.css"),
+    ("swaync/style.src.css", "swaync/style.css"),
+    ("swaync/config.src.json", "swaync/config.json"),
+    ("nwg-dock-hyprland/style.src.css", "nwg-dock-hyprland/style.css"),
+    ("eww/eww.src.scss", "eww/eww.scss"),
+    ("rofi/config.src.rasi", "rofi/config.rasi"),
+    ("hypr/hyprlock.src.conf", "hypr/hyprlock.conf"),
+    ("cava/wall.src.conf", "cava/wall.conf"),
+    ("kitty/current-theme.conf", "kitty/rice.conf"),
+    ("waybar/config.src.jsonc", "waybar/config.jsonc"),
+    ("cava/config.src", "cava/config"),
+    ("warpd/config.src", "warpd/config"),
+    ("btop/themes/catppuccin_macchiato.theme", "btop/themes/rice.theme"),
+    ("lazygit/config.src.yml", "lazygit/config.yml"),
+    ("spotify-player/theme.src.toml", "spotify-player/theme.toml"),
+    ("starship.src.toml", "starship.toml"),
+    ("yazi/flavors/catppuccin-macchiato.yazi/flavor.toml", "yazi/flavors/rice.yazi/flavor.toml"),
+    ("yazi/flavors/catppuccin-macchiato.yazi/tmtheme.xml", "yazi/flavors/rice.yazi/tmtheme.xml"),
+]
+# catppuccin/tmux v2 palette variables (it only sets the ones not already set)
+TMUX = dict(bg="base", fg="text", rosewater="rosewater", flamingo="flamingo", pink="pink", mauve="mauve",
+            red="red", maroon="maroon", peach="peach", yellow="yellow", green="green", teal="teal", sky="sky",
+            sapphire="sapphire", blue="blue", lavender="lavender", subtext_1="subtext1", subtext_0="subtext0",
+            overlay_2="overlay2", overlay_1="overlay1", overlay_0="overlay0", surface_2="surface2",
+            surface_1="surface1", surface_0="surface0", mantle="mantle", crust="crust")
+# "ANSI Shadow" figlet letters for the nvim start-screen title
+SHADOW = {
+    "A": [" █████╗ ", "██╔══██╗", "███████║", "██╔══██║", "██║  ██║", "╚═╝  ╚═╝"],
+    "D": ["██████╗ ", "██╔══██╗", "██║  ██║", "██║  ██║", "██████╔╝", "╚═════╝ "],
+    "E": ["███████╗", "██╔════╝", "█████╗  ", "██╔══╝  ", "███████╗", "╚══════╝"],
+    "G": [" ██████╗ ", "██╔════╝ ", "██║  ███╗", "██║   ██║", "╚██████╔╝", " ╚═════╝ "],
+    "H": ["██╗  ██╗", "██║  ██║", "███████║", "██╔══██║", "██║  ██║", "╚═╝  ╚═╝"],
+    "I": ["██╗", "██║", "██║", "██║", "██║", "╚═╝"],
+    "J": ["     ██╗", "     ██║", "     ██║", "██   ██║", "╚█████╔╝", " ╚════╝ "],
+    "L": ["██╗     ", "██║     ", "██║     ", "██║     ", "███████╗", "╚══════╝"],
+    "M": ["███╗   ███╗", "████╗ ████║", "██╔████╔██║", "██║╚██╔╝██║", "██║ ╚═╝ ██║", "╚═╝     ╚═╝"],
+    "N": ["███╗   ██╗", "████╗  ██║", "██╔██╗ ██║", "██║╚██╗██║", "██║ ╚████║", "╚═╝  ╚═══╝"],
+    "O": [" ██████╗ ", "██╔═══██╗", "██║   ██║", "██║   ██║", "╚██████╔╝", " ╚═════╝ "],
+    "R": ["██████╗ ", "██╔══██╗", "██████╔╝", "██╔══██╗", "██║  ██║", "╚═╝  ╚═╝"],
+    "U": ["██╗   ██╗", "██║   ██║", "██║   ██║", "██║   ██║", "╚██████╔╝", " ╚═════╝ "],
+    "Y": ["██╗   ██╗", "╚██╗ ██╔╝", " ╚████╔╝ ", "  ╚██╔╝  ", "   ██║   ", "   ╚═╝   "],
+    "W": ["██╗    ██╗", "██║    ██║", "██║ █╗ ██║", "██║███╗██║", "╚███╔███╔╝", " ╚══╝╚══╝ "],
+}
+
+
+def shadow(word):
+    rows = ["  " + " ".join(SHADOW[c][r] for c in word.upper()) + "  " for r in range(6)]
+    return [" " * len(rows[0])] + rows + [" " * len(rows[0])]
+
+
+DEFAULT_TEXT = dict(nvim_title="GOJO", nvim_kanji="領域展開 · 無量空処",
+                    nvim_quote="Throughout heaven and earth, I alone am the honored one.",
+                    lock_left="領域展開", lock_right="無量空処", lock_placeholder="領域展開 — password",
+                    lock_greeting="おかえり、$USER", cc_label="領域展開", cc_empty="静寂 — nothing here")
+
+
+def rgb(h): return tuple(int(h[i:i + 2], 16) for i in (0, 2, 4))
+def hexs(c): return "".join(f"{max(0, min(255, round(v))):02x}" for v in c)
+def mix(a, b, t): return hexs(x + (y - x) * t for x, y in zip(rgb(a), rgb(b)))
+def lum(h): return sum(rgb(h)) / 3
+
+
+def palette(theme):
+    """Full 27-colour palette for a theme: neutrals interpolated from bg→fg the way Macchiato spaces
+    them, accents from the roles, then any explicit per-name overrides."""
+    c = theme.get("colors", {})
+    if not c:
+        return dict(MACCHIATO)
+    p = dict(MACCHIATO)
+    bg, fg = c["bg"].lstrip("#"), c["fg"].lstrip("#")
+    lo, hi = lum(MACCHIATO["base"]), lum(MACCHIATO["text"])
+    for n in NEUTRALS:
+        p[n] = mix(bg, fg, (lum(MACCHIATO[n]) - lo) / (hi - lo))
+    for role, name in ROLES.items():
+        if role in c:
+            p[name] = c[role].lstrip("#")
+    for name, v in c.items():
+        if name in MACCHIATO:
+            p[name] = v.lstrip("#")
+    return p
+
+
+def remap(text, pal):
+    for name, src in MACCHIATO.items():
+        dst = pal[name]
+        if dst == src:
+            continue
+        # #rrggbb, rgba(rrggbbaa), rgb(rrggbb), hyprlock ##rrggbb
+        text = re.sub(rf"(?i)(?<=[#(]){src}", dst, text)
+        # rgba(198, 160, 246, …) and swaync's "--noti-bg: 36, 39, 58"
+        r, g, b = rgb(src)
+        R, G, B = rgb(dst)
+        text = re.sub(rf"\b{r},(\s*){g},(\s*){b}\b", lambda m: f"{R},{m[1]}{G},{m[2]}{B}", text)
+    return text
+
+
+def tokens(theme):
+    t = dict(DEFAULT_TEXT, **theme.get("text", {}))
+    vert = lambda s: "\\n".join(s)                      # printf-style vertical text for hyprlock
+    label_w = len(t["cc_label"]) * 36                   # 30px HanaMinA + 6px letter-spacing
+    return {"LOCK_LEFT": vert(t["lock_left"]), "LOCK_RIGHT": vert(t["lock_right"]),
+            "LOCK_PLACEHOLDER": t["lock_placeholder"], "LOCK_GREETING": t["lock_greeting"],
+            "CC_LABEL": t["cc_label"], "CC_EMPTY": t["cc_empty"],
+            "CC_LABEL_MARGIN": str(max(0, (448 - label_w) // 2))}
+
+
+GTK_SRC = "/usr/share/themes/catppuccin-macchiato-mauve-standard+default"
+GTK_DST = f"{HOME}/.local/share/themes/rice"
+
+
+def gtk_theme(pal):
+    """Copy of the Catppuccin GTK theme recoloured to the palette. One pass over every colour:
+    palette colours map by name; other greys (e.g. #3e4152, Latte's #eff1f5 used as light text)
+    map by brightness onto the theme's bg→fg ramp."""
+    if not os.path.isdir(GTK_SRC):
+        return
+    src2dst = {rgb(v): rgb(pal[k]) for k, v in MACCHIATO.items()}
+    lo, hi = lum(MACCHIATO["base"]), lum(MACCHIATO["text"])
+    def conv(c):
+        if c in src2dst:
+            return src2dst[c]
+        if max(c) - min(c) > 40:                       # a real colour, not a grey: leave it
+            return c
+        t = (sum(c) / 3 - lo) / (hi - lo)
+        return rgb(mix(pal["base"], pal["text"], t))
+    hexsub = lambda m: "#" + hexs(conv(rgb(m[1].lower())))
+    trisub = lambda m: ", ".join(map(str, conv((int(m[1]), int(m[2]), int(m[3])))))
+    shutil.rmtree(GTK_DST, ignore_errors=True)
+    for ver in ("gtk-3.0", "gtk-4.0"):
+        for root, _, fs in os.walk(f"{GTK_SRC}/{ver}"):
+            out = root.replace(GTK_SRC, GTK_DST, 1)
+            os.makedirs(out, exist_ok=True)
+            for n in fs:
+                if not n.endswith((".css", ".svg")):
+                    shutil.copy(f"{root}/{n}", out)
+                    continue
+                t = open(f"{root}/{n}").read()
+                t = re.sub(r"#([0-9a-fA-F]{6})\b", hexsub, t)
+                t = re.sub(r"\b(\d{1,3}),\s*(\d{1,3}),\s*(\d{1,3})\b(?=\s*[,)])", trisub, t)
+                open(f"{out}/{n}", "w").write(t)
+    open(f"{GTK_DST}/index.theme", "w").write("[Desktop Entry]\nType=X-GNOME-Metatheme\nName=rice\n"
+                                               "Comment=Catppuccin recoloured by rice\n\n[X-GNOME-Metatheme]\n"
+                                               "GtkTheme=rice\nIconTheme=Papirus-Dark\n")
+    # GTK4/libadwaita ignore themes and read ~/.config/gtk-4.0/gtk.css (+ assets/) instead
+    g4 = f"{CFG}/gtk-4.0"
+    os.makedirs(g4, exist_ok=True)
+    for n in ("gtk.css", "gtk-dark.css", "assets"):
+        if os.path.islink(f"{g4}/{n}") or os.path.isfile(f"{g4}/{n}"):
+            os.remove(f"{g4}/{n}")
+        elif os.path.isdir(f"{g4}/{n}"):
+            shutil.rmtree(f"{g4}/{n}")
+        os.symlink(f"{GTK_DST}/gtk-4.0/{n}", f"{g4}/{n}")
+
+
+SDDM = os.environ.get("RICE_SDDM", "/var/lib/rice-sddm")   # made once by extras/sddm-setup.sh (sudo)
+REPO = os.path.realpath(__file__).rsplit("/scripts/.local/bin/", 1)[0]
+
+
+def sddm(pal):
+    """Login screen: rebuild $SDDM/theme from the pristine Catppuccin copy in $SDDM/src, recoloured,
+    with our 3-monitor Main.qml and the current wallpaper slices (SDDM runs on X: X output names)."""
+    src, dst = f"{SDDM}/src", f"{SDDM}/theme"
+    if not (os.path.isdir(src) and os.access(SDDM, os.W_OK)):
+        return
+    tmp = f"{SDDM}/.theme.new"
+    shutil.rmtree(tmp, ignore_errors=True)
+    shutil.copytree(src, tmp, symlinks=True)
+    shutil.copy(f"{REPO}/extras/sddm/Main.qml", f"{tmp}/Main.qml")
+    for root, _, fs in os.walk(tmp):
+        for n in fs:
+            if n.endswith((".qml", ".svg", ".conf")):
+                t = open(f"{root}/{n}").read()
+                open(f"{root}/{n}", "w").write(remap(t, pal))
+    os.makedirs(f"{tmp}/backgrounds", exist_ok=True)
+    for x, w in (("HDMI-0", "HDMI-A-1"), ("DP-0", "DP-1"), ("DP-2", "DP-2")):
+        for cand in (f"{WALLCACHE}/{w}.png", f"{WALLCACHE}/{x}.png"):
+            if os.path.exists(cand):
+                shutil.copy(cand, f"{tmp}/backgrounds/{x}.png")
+                break
+    if os.path.exists(f"{tmp}/backgrounds/DP-0.png"):
+        shutil.copy(f"{tmp}/backgrounds/DP-0.png", f"{tmp}/backgrounds/main.png")
+    open(f"{tmp}/theme.conf.user", "w").write('[General]\nCustomBackground="true"\nBackground="backgrounds/main.png"\n'
+                                              'LoginBackground="true"\nFont="Agave Nerd Font"\nFontSize="15"\n')
+    for root, ds, fs in os.walk(tmp):                    # the sddm user must be able to read it all
+        for n in ds:
+            os.chmod(f"{root}/{n}", 0o755)
+        for n in fs:
+            os.chmod(f"{root}/{n}", 0o644)
+    shutil.rmtree(dst, ignore_errors=True)
+    os.rename(tmp, dst)
+
+
+def load(name):
+    with open(f"{THEMES}/{name}/theme.toml", "rb") as f:
+        t = tomllib.load(f)
+    t["_dir"] = f"{THEMES}/{name}"
+    return t
+
+
+def render(theme):
+    pal, tok = palette(theme), tokens(theme)
+    for src, dst in TARGETS:
+        if not os.path.exists(f"{CFG}/{src}"):
+            continue
+        os.makedirs(os.path.dirname(f"{CFG}/{dst}"), exist_ok=True)
+        s = open(f"{CFG}/{src}").read()
+        s = remap(s, pal)
+        for k, v in tok.items():
+            s = s.replace(f"@@{k}@@", v)
+        open(f"{CFG}/{dst}", "w").write(s)
+    os.makedirs(f"{CFG}/tmux", exist_ok=True)
+    with open(f"{CFG}/tmux/rice.conf", "w") as f:
+        f.write("# generated by `rice`\n")
+        f.writelines(f'set -g @thm_{k} "#{pal[v]}"\n' for k, v in TMUX.items())
+    # Obsidian (AnuPpuccin): every colour is overridable through --ctp-custom-<name>: "r, g, b"
+    vault = os.path.expanduser(os.environ.get("VAULT", "~/Documents/Caligan-Remote"))
+    if os.path.isdir(f"{vault}/.obsidian"):
+        os.makedirs(f"{vault}/.obsidian/snippets", exist_ok=True)
+        with open(f"{vault}/.obsidian/snippets/rice.css", "w") as f:
+            f.write("/* generated by `rice` on the desktop (dotfiles); edits here are overwritten */\nbody {\n")
+            f.writelines(f"  --ctp-custom-{k}: {', '.join(map(str, rgb(v)))};\n" for k, v in pal.items() if k != "shadow")
+            f.write('  --font-monospace-theme: "Agave Nerd Font Mono", monospace;\n}\n')
+            # Obsidian's own accent (links, cursor, buttons, selection) is HSL from --accent-h/s/l
+            import colorsys
+            r, g, b = (v / 255 for v in rgb(pal["mauve"]))
+            hh, ll, ss = colorsys.rgb_to_hls(r, g, b)
+            f.write(f"body.theme-dark, body.theme-light {{\n  --accent-h: {round(hh * 360)};\n"
+                    f"  --accent-s: {round(ss * 100)}%;\n  --accent-l: {round(ll * 100)}%;\n"
+                    f"  --ctp-accent: {', '.join(map(str, rgb(pal['mauve'])))};\n}}\n")
+            # links must stand out from body text: if the accent is ~ the text colour (ink themes such
+            # as modulo), colour links with the second accent instead, and underline them
+            dist = sum((x - y) ** 2 for x, y in zip(rgb(pal["mauve"]), rgb(pal["text"]))) ** 0.5
+            link = pal["mauve"] if dist > 80 else pal["pink"]
+            f.write("body.theme-dark, body.theme-light {\n"
+                    f"  --link-color: #{link};\n  --link-color-hover: #{link};\n"
+                    f"  --link-external-color: #{link};\n  --link-external-color-hover: #{link};\n"
+                    f"  --link-unresolved-color: #{link};\n"
+                    + ("" if dist > 80 else "  --link-decoration: underline;\n  --link-external-decoration: underline;\n")
+                    + "}\n")
+    gtk_theme(pal)
+    # fzf (sourced by .zshrc; new shells pick it up)
+    with open(f"{STATE}/fzf.zsh", "w") as f:
+        c = lambda n: "#" + pal[n]
+        f.write("# generated by `rice`\nexport FZF_DEFAULT_OPTS=\" \\\n"
+                f"  --color=bg+:{c('surface0')},bg:-1,spinner:{c('rosewater')},hl:{c('red')} \\\n"
+                f"  --color=fg:{c('text')},header:{c('red')},info:{c('mauve')},pointer:{c('rosewater')} \\\n"
+                f"  --color=marker:{c('lavender')},fg+:{c('text')},prompt:{c('mauve')},hl+:{c('red')} \\\n"
+                f"  --color=border:{c('surface1')} --border=rounded --layout=reverse --height=50%\"\n")
+    # nvim start screen: title art, kanji, quote
+    t = dict(DEFAULT_TEXT, **theme.get("text", {}))
+    lua = lambda v: json.dumps(v, ensure_ascii=False)
+    with open(f"{STATE}/nvim.lua", "w") as f:
+        f.write("-- generated by `rice`\nreturn {\n  header = {\n")
+        f.writelines(f"    {lua(line)},\n" for line in shadow(t["nvim_title"]))
+        f.write(f"  }},\n  kanji = {lua(t['nvim_kanji'])},\n  quote = {lua(t['nvim_quote'])},\n}}\n")
+    # Hyprland (and nvim) read the palette as a Lua table
+    with open(f"{CFG}/hypr/rice-colors.lua", "w") as f:
+        f.write("-- generated by `rice`: palette of the active theme\nreturn {\n")
+        f.writelines(f'    {k} = "{v}",\n' for k, v in pal.items())
+        f.write("}\n")
+    # dock: running-app dots + launcher icon in the accent colours
+    img = f"{HOME}/.local/share/nwg-dock-hyprland/images"
+    os.makedirs(img, exist_ok=True)
+    a1, a2, a3, a4 = (pal[n] for n in ("mauve", "pink", "blue", "lavender"))
+    h = lambda body: f'<svg xmlns="http://www.w3.org/2000/svg" width="48" height="9" viewBox="0 0 48 9">{body}</svg>\n'
+    v = lambda body: f'<svg xmlns="http://www.w3.org/2000/svg" width="9" height="48" viewBox="0 0 9 48">{body}</svg>\n'
+    files = {
+        "task-single.svg": h(f'<circle cx="24" cy="4.5" r="4" fill="#{a1}"/>'),
+        "task-multiple.svg": h(f'<circle cx="19" cy="4.5" r="4" fill="#{a1}"/><circle cx="29" cy="4.5" r="4" fill="#{a2}"/>'),
+        "task-empty.svg": h(""),
+        "task-single-vertical.svg": v(f'<circle cx="4.5" cy="24" r="4" fill="#{a1}"/>'),
+        "task-multiple-vertical.svg": v(f'<circle cx="4.5" cy="24" r="4" fill="#{a1}"/>'),
+        "task-empty-vertical.svg": v(""),
+        "grid.svg": ('<svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" viewBox="0 0 48 48">'
+                     f'<rect x="8" y="8" width="12" height="12" rx="4" fill="#{a1}"/><rect x="28" y="8" width="12" height="12" rx="4" fill="#{a4}"/>'
+                     f'<rect x="8" y="28" width="12" height="12" rx="4" fill="#{a3}"/><rect x="28" y="28" width="12" height="12" rx="4" fill="#{a2}"/></svg>\n'),
+    }
+    for n, body in files.items():
+        open(f"{img}/{n}", "w").write(body)
+    avatar(theme)
+
+
+def crop(path, size, x=0.5, y=0.5, zoom=1.0, mirror=False, blur=0, dim=0.0):
+    from PIL import Image, ImageEnhance, ImageFilter, ImageOps
+    Image.MAX_IMAGE_PIXELS = None
+    im = Image.open(os.path.expanduser(path)).convert("RGB")
+    if zoom > 1:   # crop a smaller window around (x, y) first
+        w, h = im.size
+        cw, ch = w / zoom, h / zoom
+        l = min(max(0, x * w - cw / 2), w - cw)
+        t = min(max(0, y * h - ch / 2), h - ch)
+        im = im.crop((round(l), round(t), round(l + cw), round(t + ch)))
+        x = y = 0.5
+    im = ImageOps.fit(im, size, Image.LANCZOS, centering=(x, y))
+    if mirror:
+        im = ImageOps.mirror(im)
+    if blur:
+        im = im.filter(ImageFilter.GaussianBlur(blur))
+    if dim:
+        im = ImageEnhance.Brightness(im).enhance(1 - dim)
+    return im
+
+
+def avatar(theme):
+    dst = f"{CFG}/eww/assets/avatar.png"
+    a = theme.get("avatar")
+    if not a:
+        shutil.copy(f"{CFG}/eww/assets/gojo.png", dst)
+        return
+    crop(a["image"], (400, 400), a.get("x", 0.5), a.get("y", 0.5), a.get("zoom", 1.0)).save(dst)
+
+
+def monitors():
+    ms = json.loads(subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True, text=True).stdout)
+    out = []
+    for m in ms:
+        w, h = (m["height"], m["width"]) if m["transform"] % 2 else (m["width"], m["height"])
+        out.append((m["name"], (round(w / m["scale"]), round(h / m["scale"]))))
+    return out
+
+
+def wallpaper(theme):
+    w = theme["wallpaper"]
+    mode = w.get("mode", "span")
+    if mode in ("span", "fill"):
+        # full path: Hyprland (which runs the Super+Shift+T picker) doesn't have ~/.local/bin on PATH
+        subprocess.run([f"{HOME}/.local/bin/wall", "-s" if mode == "span" else "-f",
+                        os.path.expanduser(w["image"])], check=True)
+        return
+    # per-monitor: each output gets its own crop
+    os.makedirs(WALLCACHE, exist_ok=True)
+    subprocess.run(["pkill", "-x", "swaybg"])
+    for name, size in monitors():
+        spec = w.get(name) or w["default"]
+        f = f"{WALLCACHE}/{name}.png"
+        crop(spec["image"], size, spec.get("x", 0.5), spec.get("y", 0.5), spec.get("zoom", 1.0),
+             spec.get("mirror", False), spec.get("blur", 0), spec.get("dim", 0.0)).save(f)
+        subprocess.Popen(["swaybg", "-o", name, "-i", f, "-m", "fill"], start_new_session=True,
+                         stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+    # tell `wall --restore` (login) to hand over to rice
+    open(f"{WALLCACHE}/current", "w").write("rice\nrice\n")
+
+
+def sh(cmd):
+    subprocess.Popen(cmd, shell=True, start_new_session=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+
+def reload_all():
+    subprocess.run(["hyprctl", "reload"], capture_output=True)
+    subprocess.run(["pkill", "-SIGUSR2", "-x", "waybar"])           # waybar re-reads config + style
+    subprocess.run(["swaync-client", "-R"], capture_output=True)    # config
+    subprocess.run(["swaync-client", "-rs"], capture_output=True)   # css
+    subprocess.run(["pkill", "-SIGUSR1", "-x", "kitty"])            # every kitty re-reads its config
+    subprocess.run(["eww", "reload"], capture_output=True)
+    # GTK3 apps re-read the theme when the setting changes
+    for th in ("Adwaita", "rice"):
+        subprocess.run(["gsettings", "set", "org.gnome.desktop.interface", "gtk-theme", th])
+    subprocess.run(["pkill", "-SIGUSR2", "-x", "btop"])             # btop re-reads its config + theme
+    # tmux: re-source in every running server (the catppuccin plugin re-reads @thm_*)
+    # The plugin bakes colours into its @catppuccin_* options on first load and only sets them when
+    # unset, so a plain re-source kept the old theme: clear them first (.tmux.conf re-sets ours).
+    for sock in glob.glob(f"/tmp/tmux-{os.getuid()}/*"):
+        tm = ["tmux", "-S", sock]
+        for scope in ("-g", "-gw"):
+            out = subprocess.run(tm + ["show", scope], capture_output=True, text=True).stdout
+            for name in {l.split()[0] for l in out.splitlines() if l.startswith("@catppuccin_")}:
+                subprocess.run(tm + ["set", scope + "u", name], capture_output=True)
+        subprocess.run(tm + ["source-file", f"{HOME}/.tmux.conf"], capture_output=True)
+    # nvim: every running instance re-runs its colorscheme setup with the new palette
+    for sock in glob.glob(f"{os.environ.get('XDG_RUNTIME_DIR', '/run/user/%d' % os.getuid())}/nvim.*"):
+        subprocess.run(["nvim", "--server", sock, "--remote-expr",
+                        "luaeval('_G.rice_reload and _G.rice_reload() or 0')"], capture_output=True, timeout=5)
+    # dock and wallpaper visualizer read their files at start: restart them
+    subprocess.run(["pkill", "-f", "^nwg-dock-hyprland"])
+    sh(f"sleep 0.4; {CFG}/hypr/scripts/dock.sh")
+    # (visualizer.sh keeps running and redraws the panel itself when its cava exits)
+    subprocess.run(["pkill", "-f", "^cava -p .*cava/wall.conf"])
+
+
+def apply(name, quiet=False):
+    # one switch at a time: two overlapping applies used to interleave their files (half one theme,
+    # half the other, with `current` saying a third). The lock is released when the process exits.
+    import fcntl
+    os.makedirs(STATE, exist_ok=True)
+    global _lock
+    _lock = open(f"{STATE}/.lock", "w")
+    fcntl.flock(_lock, fcntl.LOCK_EX)
+    theme = load(name)
+    open(f"{STATE}/current", "w").write(name)
+    render(theme)
+    # a wallpaper failure used to abort here, silently (the picker runs from a keybind): colours
+    # switched, wallpaper and reloads didn't. Finish the switch, then say what went wrong.
+    try:
+        wallpaper(theme)
+        err = None
+    except (OSError, subprocess.CalledProcessError) as e:
+        err = str(e)
+    sddm(palette(theme))
+    reload_all()
+    if err:
+        subprocess.run(["notify-send", "-a", "rice", "-u", "critical", "theme: wallpaper failed", err])
+    if not quiet:
+        label = theme.get("label", name)
+        subprocess.run(["notify-send", "-a", "rice", "-u", "low", "-i", "preferences-desktop-theme",
+                        "theme", label])
+
+
+def names():
+    return sorted(d for d in os.listdir(THEMES) if os.path.isfile(f"{THEMES}/{d}/theme.toml"))
+
+
+def current():
+    try:
+        return open(f"{STATE}/current").read().strip()
+    except OSError:
+        return "gojo"
+
+
+def picker():
+    ns = names()
+    cur = current()
+    rows = []
+    for n in ns:
+        t = load(n)
+        icon = f"{THEMES}/{n}/preview.jpg"
+        label = ("● " if n == cur else "") + t.get("label", n)
+        rows.append(f"{label}\0icon\x1f{icon}" if os.path.exists(icon) else label)
+    # every theme visible at once: 3 across on the ultrawide, 2 across on a portrait screen
+    focused = next(m for m in json.loads(subprocess.run(["hyprctl", "monitors", "-j"], capture_output=True,
+                                                         text=True).stdout) if m["focused"])
+    cols, width, size = (2, 980, 420) if focused["transform"] % 2 else (3, 1500, 440)
+    lines = -(-len(ns) // cols)
+    grid = (f"window {{ width: {width}px; }} listview {{ columns: {cols}; lines: {lines}; }} "
+            f"element-icon {{ size: {size}px; }}")
+    r = subprocess.run(["rofi", "-dmenu", "-i", "-show-icons", "-format", "i", "-p", "󰏘  theme",
+                        "-theme-str", grid + " listview { flow: horizontal; } "
+                        "element { orientation: vertical; padding: 10px; } element-text { horizontal-align: 0.5; }"],
+                       input="\n".join(rows), capture_output=True, text=True)
+    if r.returncode == 0 and r.stdout.strip():
+        apply(ns[int(r.stdout)])
+
+
+def main():
+    a = sys.argv[1:]
+    if not a:
+        picker()
+    elif a[0] == "apply" and len(a) == 2:
+        apply(a[1])
+    elif a[0] == "wallpaper":
+        wallpaper(load(current()))
+    elif a[0] == "preview" and len(a) == 2:
+        apply(a[1], quiet=True)
+        import time
+        time.sleep(3)
+        out = f"{THEMES}/{a[1]}/preview.jpg"
+        # capture an empty workspace on the ultrawide, then go back
+        out_of = lambda *c: subprocess.run(c, capture_output=True, text=True).stdout or "[]"
+        ws = json.loads(out_of("hyprctl", "workspaces", "-j"))
+        mon = next((m for m in json.loads(out_of("hyprctl", "monitors", "-j")) if m["name"] == "DP-1"), None)
+        empty = next((w["id"] for w in sorted(ws, key=lambda w: w.get("id", 99))
+                      if w.get("monitor") == "DP-1" and not w.get("windows") and w.get("id", 0) > 0), None)
+        if empty is None:
+            used = {w.get("id") for w in ws}
+            empty = next(i for i in (2, 3, 4, 1) if i not in used)
+        back = mon["activeWorkspace"]["id"] if mon else 1
+        go = lambda n: subprocess.run(["hyprctl", "dispatch", f"hl.dsp.focus({{ workspace = {n} }})"], capture_output=True)
+        go(empty)
+        time.sleep(0.8)
+        subprocess.run(["grim", "-o", "DP-1", "-s", "0.3", "-t", "jpeg", out])
+        go(back)
+    elif a[0] == "render" and len(a) == 2:  # fresh install: generate files before the first login
+        render(load(a[1]))
+        open(f"{STATE}/current", "w").write(a[1])
+    elif a == ["sddm"]:                     # rebuild only the login screen (used by sddm-setup.sh)
+        sddm(palette(load(current())))
+    elif a[0] == "list":
+        cur = current()
+        for n in names():
+            print(("* " if n == cur else "  ") + n)
+    else:
+        sys.exit(__doc__)
+
+
+if __name__ == "__main__":   # importable by the tests
+    main()

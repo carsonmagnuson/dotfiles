@@ -1,0 +1,146 @@
+// Catppuccin Macchiato
+$base: #24273a; $mantle: #1e2030; $crust: #181926;
+$surface0: #363a4f; $surface1: #494d64; $overlay0: #6e738d;
+$text: #cad3f5; $subtext: #a5adcb;
+$mauve: #c6a0f6; $lavender: #b7bdf8; $blue: #8aadf4; $teal: #8bd5ca;
+$green: #a6da95; $yellow: #eed49f; $peach: #f5a97f; $red: #ed8796; $pink: #f5bde6;
+
+* { all: unset; font-family: "Agave Nerd Font"; color: $text; }
+
+.dashboard {
+  background-color: rgba($base, 0.94);
+  border: 2px solid $mauve;
+  border-radius: 18px;
+  padding: 18px;
+}
+.card { background-color: $mantle; border-radius: 14px; padding: 16px; }
+.dim { color: $overlay0; font-size: 13px; }
+
+.avatar {
+  min-width: 190px; min-height: 190px;
+  border-radius: 14px;
+  background-size: cover; background-position: center;
+  border: 2px solid $lavender;
+}
+.user { font-size: 16px; font-weight: bold; color: $mauve; }
+
+.clock .time { font-size: 64px; font-weight: bold; color: $lavender; }
+
+.music .art {
+  min-width: 96px; min-height: 96px; border-radius: 10px;
+  background-color: $surface0; background-size: cover; background-position: center;
+}
+.music .song { font-size: 16px; font-weight: bold; }
+.controls button { font-size: 22px; color: $subtext; }
+.controls button:hover { color: $mauve; }
+.controls .play { color: $mauve; font-size: 26px; }
+
+.vol-icon { font-size: 20px; color: $blue; }
+.slider trough { background-color: $surface0; border-radius: 6px; min-height: 8px; min-width: 200px; }
+.slider highlight { background-color: $blue; border-radius: 6px; }
+.slider slider { background-color: $lavender; border-radius: 50%; min-width: 14px; min-height: 14px; margin: -4px; }
+
+.stats { padding: 14px 20px; }
+.ring { background-color: $surface0; min-width: 84px; min-height: 84px; }
+.ring.cpu  { color: $green; }
+.ring.ram  { color: $yellow; }
+.ring.disk { color: $peach; }
+.ring-icon { font-size: 22px; }
+
+.power button {
+  font-size: 22px; padding: 10px 0; min-width: 48px;
+  background-color: $surface0; border-radius: 10px;
+}
+.power .lock  { color: $lavender; }
+.power .sleep { color: $blue; }
+.power .boot  { color: $yellow; }
+.power .off   { color: $red; }
+.power button:hover { background-color: $surface1; }
+
+.cal { padding: 14px; }
+calendar { font-size: 14px; padding: 6px; }
+calendar:selected { color: $crust; background-color: $mauve; border-radius: 8px; }
+calendar.header { color: $mauve; font-weight: bold; }
+calendar.button { color: $subtext; }
+calendar.highlight { color: $lavender; font-weight: bold; }
+calendar:indeterminate { color: $surface1; }
+
+.weather { color: #f5bde6; font-size: 15px; margin-top: 6px; }
+
+/* -- tabs -- */
+.tabs { margin-bottom: -2px; }
+.tab { padding: 6px 16px; border-radius: 10px; color: $subtext; font-size: 14px; }
+.tab:hover { background-color: $surface0; }
+.tab.active { background-color: $mauve; color: $crust; font-weight: bold; }
+
+/* -- habits -- */
+.section { color: $mauve; font-weight: bold; font-size: 14px; margin-bottom: 4px; }
+.habit { padding: 8px 10px; border-radius: 10px; background-color: $base; }
+.habit:hover { background-color: $surface0; }
+.habit .h-icon { font-size: 18px; color: $lavender; }
+.habit .h-name { font-size: 14px; }
+.habit .h-streak { color: $peach; font-size: 13px; }
+.habit .h-check { font-size: 18px; color: $overlay0; }
+.habit.done { background-color: rgba($mauve, 0.18); }
+.habit.done .h-check { color: $green; }
+.hint { margin-top: 6px; font-size: 12px; }
+.hm-card { padding: 14px 16px; }
+.hm-title { font-weight: bold; color: $lavender; font-size: 14px; }
+.hm-cell { min-width: 13px; min-height: 13px; border-radius: 3px; background-color: $surface0; }
+.hm-cell.l1 { background-color: rgba($mauve, 0.35); }
+.hm-cell.l2 { background-color: rgba($mauve, 0.55); }
+.hm-cell.l3 { background-color: rgba($mauve, 0.78); }
+.hm-cell.l4 { background-color: $mauve; }
+.hm-cell.future { background-color: transparent; }
+.hm-cell.today { border: 1px solid $pink; }
+
+/* -- empty states -- */
+.empty { padding: 40px; }
+.big-icon { font-size: 54px; color: $mauve; }
+.empty-title { font-size: 18px; font-weight: bold; }
+.pill { padding: 8px 18px; border-radius: 10px; background-color: $mauve; color: $crust; font-weight: bold; margin-top: 8px; }
+
+/* -- anki -- */
+.num { padding: 12px 8px; }
+.num .n { font-size: 34px; font-weight: bold; }
+.num.due .n  { color: $red; }
+.num.new .n  { color: $blue; }
+.num.done .n { color: $green; }
+.deck { padding: 6px 8px; border-radius: 8px; }
+.deck:hover { background-color: $surface0; }
+.d-name { font-size: 13px; }
+.d-new, .d-learn, .d-rev { min-width: 34px; font-size: 13px; }
+.d-new { color: $blue; } .d-learn { color: $peach; } .d-rev { color: $green; }
+
+/* -- agenda (Google Calendar, scripts/gcal.py) -- */
+.agenda { padding: 14px 16px; }
+.agenda .ag-day { color: $mauve; font-weight: bold; margin-top: 6px; }
+.agenda .ag-row { padding: 2px 0; }
+.agenda .ag-time { color: $subtext; min-width: 52px; font-size: 12px; }
+.agenda .ag-title { color: $text; font-size: 12px; }
+.agenda .ag-dot { min-width: 6px; min-height: 6px; border-radius: 3px; }
+.agenda .ag-dot.c0 { background-color: $mauve; }
+.agenda .ag-dot.c1 { background-color: $blue; }
+.agenda .ag-dot.c2 { background-color: $lavender; }
+.agenda .ag-dot.c3 { background-color: $teal; }
+
+/* -- month grid with event dots (scripts/gcal.py month) -- */
+.mcal { padding: 12px 14px; }
+.mcal .mc-head { margin-bottom: 4px; }
+.mcal .mc-title { color: $mauve; font-weight: bold; background: transparent; border: none; }
+.mcal .mc-nav { color: $subtext; background: transparent; border: none; min-width: 26px; padding: 0 4px; }
+.mcal .mc-nav:hover, .mcal .mc-title:hover { color: $text; }
+.mcal .mc-wd { color: $overlay0; font-size: 11px; }
+.mcal .mc-day { background: transparent; border: none; border-radius: 8px; min-height: 32px; min-width: 36px; padding: 0; }
+.mcal .mc-day:hover { background-color: $surface0; }
+.mcal .mc-num { color: $text; font-size: 12px; }
+.mcal .mc-day.other .mc-num { color: $overlay0; }
+.mcal .mc-day.today { background-color: $mauve; }
+.mcal .mc-day.today .mc-num { color: $crust; font-weight: bold; }
+.mcal .mc-day.sel { border: 2px solid $mauve; }
+.mcal .mc-dots { min-height: 5px; margin-top: 1px; }
+.mcal .mc-dot { min-width: 4px; min-height: 4px; border-radius: 2px; background-color: $mauve; }
+.mcal .mc-dot.c1 { background-color: $blue; }
+.mcal .mc-dot.c2 { background-color: $lavender; }
+.mcal .mc-dot.c3 { background-color: $teal; }
+.mcal .mc-day.today .mc-dot { background-color: $crust; }

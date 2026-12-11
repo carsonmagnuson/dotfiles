@@ -1,0 +1,37 @@
+#!/usr/bin/env python3
+"""music-notify: notification with album art on every track change, for any MPRIS player
+(Spotify app, spotify_player, browsers...). Started at login; one instance only."""
+import hashlib, os, subprocess, sys, time, urllib.request, fcntl
+
+lock = open(f"/run/user/{os.getuid()}/music-notify.lock", "w")
+try: fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
+except OSError: sys.exit(0)
+
+CACHE = os.path.expanduser("~/.cache/music-notify"); os.makedirs(CACHE, exist_ok=True)
+FMT = "{{playerName}}\t{{mpris:trackid}}\t{{title}}\t{{artist}}\t{{album}}\t{{mpris:artUrl}}"
+
+def art(url):
+    if not url: return "audio-x-generic"
+    if url.startswith("file://"): return url[7:]
+    path = f"{CACHE}/{hashlib.md5(url.encode()).hexdigest()}.jpg"
+    if not os.path.exists(path):
+        try:   # via a temp name: a cut-off download must not be reused as the cover forever
+            urllib.request.urlretrieve(url.replace("open.spotify.com", "i.scdn.co"), path + ".part")
+            os.replace(path + ".part", path)
+        except Exception: return "audio-x-generic"
+    return path
+
+last = None
+while True:   # playerctl --follow can exit (playerctld restarted, D-Bus hiccup): start it again
+    p = subprocess.Popen(["playerctl", "--follow", "metadata", "--format", FMT], stdout=subprocess.PIPE, text=True)
+    for line in p.stdout:
+        f = line.rstrip("\n").split("\t")
+        if len(f) < 6 or not f[2]: continue
+        player, tid, title, artist, album, url = f[:6]
+        key = (player, tid or title)
+        if key == last: continue
+        last = key
+        subprocess.run(["notify-send", "-a", "music", "-u", "low", "-i", art(url),
+                        "-h", "string:x-dunst-stack-tag:music", "-h", "string:x-canonical-private-synchronous:music", title, f"{artist}\n<i>{album}</i>"])
+    p.wait()
+    time.sleep(2)

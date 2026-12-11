@@ -1,0 +1,38 @@
+# Megumi + Mahoraga sketch: warm ink with teal and cream.
+label = "十種影法術  megumi"
+
+[colors]
+bg      = "#1b1a17"
+fg      = "#ede4d0"
+accent  = "#86bdb3"   # teal       (was mauve)
+accent2 = "#e2cc9b"   # cream gold (was pink)
+accent3 = "#4f8f88"   # deep teal  (was blue)
+accent4 = "#cfe2dc"   # pale teal  (was lavender)
+red     = "#c9594e"
+peach   = "#d59a6a"
+yellow  = "#e2cc9b"
+green   = "#9cbf8e"
+
+[text]
+nvim_title = "MEGUMI"
+nvim_kanji = "十種影法術"
+nvim_quote = "Ten Shadows Technique."
+lock_left = "十種影法術"
+lock_right = "魔虚羅"
+lock_placeholder = "影 — password"
+lock_greeting = "おかえり、$USER"
+cc_label = "十種影法術"
+cc_empty = "影 — nothing here"
+
+[wallpaper]
+mode = "per-monitor"
+DP-1     = { image = "~/Pictures/wallpapers/jjk/mahoraga/megumi-mahoraga-sketch.png", y = 0.4 }
+HDMI-A-1 = { image = "~/Pictures/wallpapers/jjk/mahoraga/megumi-mahoraga-sketch.png", x = 0.08 }
+DP-2     = { image = "~/Pictures/wallpapers/jjk/mahoraga/megumi-mahoraga-sketch.png", x = 0.95 }
+default  = { image = "~/Pictures/wallpapers/jjk/mahoraga/megumi-mahoraga-sketch.png" }
+
+[avatar]
+image = "~/Pictures/wallpapers/jjk/mahoraga/megumi-mahoraga-sketch.png"
+x = 0.52
+y = 0.3
+zoom = 3.2

@@ -1,0 +1,13 @@
+#!/bin/bash
+# vol up|down|mute — change volume and show a dunst progress notification
+case "$1" in
+  up)   pamixer -u -i 5 ;;
+  down) pamixer -u -d 5 ;;
+  mute) pamixer -t ;;
+esac
+if [ "$(pamixer --get-mute)" = "true" ]; then
+  notify-send -a vol -u low -h string:x-dunst-stack-tag:vol -h string:x-canonical-private-synchronous:vol "󰝟  Muted"
+else
+  v=$(pamixer --get-volume)
+  notify-send -a vol -u low -h string:x-dunst-stack-tag:vol -h string:x-canonical-private-synchronous:vol -h int:value:"$v" "󰕾  ${v}%"
+fi

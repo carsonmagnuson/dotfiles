@@ -1,0 +1,39 @@
+# Ink-black Mahoraga: monochrome bone/ash with a blood-red accent.
+label = "八握剣  mahoraga"
+
+[colors]
+bg      = "#131314"
+fg      = "#e6e2dc"
+accent  = "#dcd6cc"   # bone white   (was mauve)
+accent2 = "#c23a3a"   # blood red    (was pink)
+accent3 = "#9b2c2c"   # deep red     (was blue: border gradient, volume)
+accent4 = "#b9b3aa"   # ash          (was lavender)
+red     = "#d14b4b"
+peach   = "#b8735e"
+yellow  = "#cfc3a8"
+green   = "#a3ad94"
+teal    = "#a9b3ae"
+
+[text]
+nvim_title = "MAHORAGA"
+nvim_kanji = "八握剣 · 異戒神将 · 魔虚羅"
+nvim_quote = "With this treasure, I summon."
+lock_left = "八握剣"
+lock_right = "魔虚羅"
+lock_placeholder = "布瑠部由良由良 — password"
+lock_greeting = "調伏の儀、$USER"
+cc_label = "異戒神将"
+cc_empty = "無 — nothing here"
+
+[wallpaper]
+mode = "per-monitor"
+DP-1     = { image = "~/Pictures/wallpapers/jjk/mahoraga/mahoraga-ink-bw.jpg", y = 0.45 }
+HDMI-A-1 = { image = "~/Pictures/wallpapers/jjk/mahoraga/mahoraga-portrait.png" }
+DP-2     = { image = "~/Pictures/wallpapers/jjk/mahoraga/mahoraga-portrait.png", mirror = true }
+default  = { image = "~/Pictures/wallpapers/jjk/mahoraga/mahoraga-ink-bw.jpg" }
+
+[avatar]
+image = "~/Pictures/wallpapers/jjk/mahoraga/mahoraga-ink-bw.jpg"
+x = 0.45
+y = 0.45
+zoom = 2.6

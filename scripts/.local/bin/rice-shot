@@ -1,0 +1,23 @@
+#!/bin/bash
+# rice-shot [outdir] — screenshot each monitor, downscaled, for quick visual review
+out=${1:-/tmp/rice-shots}; mkdir -p "$out"
+if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+  for n in $(hyprctl monitors -j | python3 -I -c "import json,sys;print(' '.join(m['name'] for m in json.load(sys.stdin)))"); do
+    grim -o "$n" "$out/$n.png"
+    python3 -I -c "import sys;from PIL import Image;i=Image.open(sys.argv[1]);i.thumbnail((1600,1600));i.save(sys.argv[1])" "$out/$n.png"
+    echo "$out/$n.png"
+  done
+  exit
+fi
+maim -u "$out/full.png"
+python3 - "$out" <<'PY'
+import sys, subprocess, re
+from PIL import Image
+out=sys.argv[1]; im=Image.open(f"{out}/full.png")
+for line in subprocess.run(["xrandr","--listmonitors"],capture_output=True,text=True).stdout.splitlines()[1:]:
+    m=re.search(r'(\d+)/\d+x(\d+)/\d+\+(\d+)\+(\d+)\s+(\S+)$',line)
+    if not m: continue
+    w,h,x,y,name=int(m[1]),int(m[2]),int(m[3]),int(m[4]),m[5]
+    c=im.crop((x,y,x+w,y+h)); c.thumbnail((1600,1600)); c.save(f"{out}/{name}.png")
+    print(f"{out}/{name}.png")
+PY

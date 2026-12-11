@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+"""audio-menu: rofi picker for where sound goes, plus volume/mute/mixer.
+Lists every output each sound card can play to (monitor speakers over HDMI/DP,
+the motherboard jack...), switches to it and moves anything playing along."""
+import json, subprocess
+
+def sh(*a): return subprocess.run(a, capture_output=True, text=True).stdout
+
+cards = json.loads(sh("pactl", "-f", "json", "list", "cards"))
+sinks = json.loads(sh("pactl", "-f", "json", "list", "sinks"))
+default = sh("pactl", "get-default-sink").strip()
+vol = sh("pamixer", "--get-volume").strip() or "?"
+muted = sh("pamixer", "--get-mute").strip() == "true"
+
+entries = []   # (label, action)
+active_desc = next((s["description"] for s in sinks if s["name"] == default), default)
+for c in cards:
+    cdesc = c["properties"].get("device.description", c["name"])
+    bt = c["name"].startswith("bluez_card.")
+    short = ("Bluetooth" if bt else "GPU (monitors)" if "HDMI" in str(c["profiles"]) or "TU1" in cdesc
+             else "Motherboard")
+    for pname, p in c["profiles"].items():
+        if bt:   # a2dp-sink[-codec] = music quality; headset profiles are for calls, skip them
+            if not pname.startswith("a2dp-sink"): continue
+            best = c["active_profile"] if c["active_profile"].startswith("a2dp-sink") else pname
+            if pname != best: continue          # one row per speaker
+            p = dict(p, description=cdesc)
+        elif not pname.startswith("output:") or "+input" in pname: continue
+        if p.get("available") is False: continue
+        # monitor name (e.g. "Sceptre O34") is only known for the active profile
+        here = pname == c["active_profile"]
+        name = p["description"].replace(" Output", "")
+        if here:
+            sink = next((s for s in sinks if s.get("properties", {}).get("device.name") == c["name"]), None)
+            if sink and "[" in sink["description"]: name += "  " + sink["description"][sink["description"].index("["):]
+        mark = "\U000F0765" if here and sink and sink["name"] == default else "  "
+        entries.append((f"{mark}  {name}   ·  {short}", ("profile", c["name"], pname)))
+
+entries += [
+    (("\U000F075F  Unmute" if muted else "\U000F075F  Mute") + f"   (volume {vol}%)", ("mute",)),
+    ("\U000F057E  Volume up 10%", ("vol", "+10")),
+    ("\U000F057F  Volume down 10%", ("vol", "-10")),
+    ("\U000F04C3  Open full mixer (pavucontrol)", ("mixer",)),
+]
+
+r = subprocess.run(["rofi", "-dmenu", "-i", "-format", "i", "-p", "\U000F04C3  audio",
+                    "-mesg", f"Now playing to: {active_desc}",
+                    "-theme-str", "window { width: 760px; } listview { lines: %d; }" % len(entries)],
+                   input="\n".join(e[0] for e in entries), capture_output=True, text=True)
+if r.returncode != 0 or not r.stdout.strip(): raise SystemExit
+act = entries[int(r.stdout)][1]
+if act[0] == "profile":
+    _, card, prof = act
+    subprocess.run(["pactl", "set-card-profile", card, prof])
+    new = json.loads(sh("pactl", "-f", "json", "list", "sinks"))
+    sink = next((s["name"] for s in new if s.get("properties", {}).get("device.name") == card), None)
+    if sink:
+        subprocess.run(["pactl", "set-default-sink", sink])
+        for line in sh("pactl", "list", "short", "sink-inputs").splitlines():
+            subprocess.run(["pactl", "move-sink-input", line.split()[0], sink])
+        desc = next((s["description"] for s in new if s["name"] == sink), sink)
+        subprocess.run(["notify-send", "-a", "audio", "-i", "audio-speakers", "Audio output", desc])
+elif act[0] == "mute": subprocess.run([__import__("os").path.expanduser("~/.local/bin/vol"), "mute"])
+elif act[0] == "vol":
+    subprocess.run(["pamixer", "-i" if act[1][0] == "+" else "-d", act[1][1:]])
+    subprocess.run([__import__("os").path.expanduser("~/.local/bin/vol"), "show"], stderr=subprocess.DEVNULL)
+elif act[0] == "mixer": subprocess.Popen(["pavucontrol"], start_new_session=True)

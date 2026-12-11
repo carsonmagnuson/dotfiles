@@ -1,0 +1,68 @@
+/* waybar — Catppuccin Macchiato, floating pills over a transparent bar */
+@define-color base #24273a;  @define-color mantle #1e2030; @define-color crust #181926;
+@define-color text #cad3f5;  @define-color subtext #a5adcb; @define-color overlay0 #6e738d;
+@define-color surface0 #363a4f; @define-color mauve #c6a0f6; @define-color lavender #b7bdf8;
+@define-color blue #8aadf4;  @define-color green #a6da95;  @define-color yellow #eed49f;
+@define-color peach #f5a97f; @define-color red #ed8796;    @define-color teal #8bd5ca; @define-color pink #f5bde6;
+@define-color overlay1 #8087a2; @define-color surface2 #5b6078; @define-color subtext0 #a5adcb;
+
+* { font-family: "Agave Nerd Font", "HanaMinA"; font-size: 15px; border: none; min-height: 0; }
+
+window#waybar { background: transparent; color: @text; }
+
+.modules-left, .modules-center, .modules-right {
+  background: alpha(@mantle, 0.78);
+  border: 1px solid alpha(@mauve, 0.25);
+  border-radius: 12px;
+  padding: 0 6px;
+}
+
+#workspaces button {
+  font-family: "HanaMinA", "Agave Nerd Font"; font-size: 17px;
+  color: @subtext; padding: 0 9px; margin: 4px 1px; border-radius: 8px;
+  transition: all 0.25s ease;
+}
+#workspaces button.empty   { color: @overlay0; }
+#workspaces button.visible { color: @lavender; background: alpha(@lavender, 0.15); }
+#workspaces button.active  { color: @mantle; background: linear-gradient(45deg, @mauve, @blue); }
+#workspaces button.urgent  { color: @mantle; background: @red; }
+#workspaces button:hover   { background: alpha(@mauve, 0.2); color: @text; box-shadow: none; }
+
+#custom-arch { color: @mauve; font-size: 18px; padding: 0 10px 0 6px; }
+#submap      { color: @mantle; background: @peach; border-radius: 8px; padding: 0 8px; margin: 4px; }
+#window      { color: @subtext; padding: 0 10px; }
+#clock       { color: @text; padding: 0 10px; }
+
+#custom-weather, #idle_inhibitor, #custom-notifications, #bluetooth, #custom-nightlight, #custom-cava, #mpris, #pulseaudio, #cpu, #memory, #custom-vpn, #network, #tray { padding: 0 9px; }
+#custom-cava { color: @mauve; }
+#mpris       { color: @pink; }
+#pulseaudio  { color: @blue; }
+#pulseaudio.muted { color: @overlay0; }
+#cpu         { color: @green; }
+#memory      { color: @yellow; }
+#custom-vpn.on  { color: @green; }
+#custom-vpn.off { color: @overlay0; }
+#network     { color: @teal; }
+#network.disconnected { color: @red; }
+
+tooltip { background: @base; border: 1px solid @mauve; border-radius: 10px; }
+tooltip label { color: @text; }
+
+/* side bars have nothing in the centre: hide the empty pill */
+window#waybar.side .modules-center { background: transparent; border: none; padding: 0; }
+
+#custom-weather        { color: @peach; }
+#custom-weather.cold   { color: @blue; }
+#custom-weather.rain   { color: @teal; }
+#custom-weather.hot    { color: @red; }
+#idle_inhibitor        { color: @overlay0; }
+#idle_inhibitor.activated { color: @peach; }
+#custom-notifications                      { color: @subtext0; }
+#custom-notifications.notification         { color: @mauve; }
+#custom-notifications.dnd-none, #custom-notifications.dnd-notification { color: @red; }
+#custom-nightlight.off { color: @overlay0; }
+#custom-nightlight.on  { color: @yellow; }
+
+#bluetooth           { color: @overlay1; }
+#bluetooth.connected { color: @blue; }
+#bluetooth.off, #bluetooth.disabled { color: @surface2; }

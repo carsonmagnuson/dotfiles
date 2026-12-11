@@ -1,0 +1,12 @@
+# AUR packages (installed with yay by ../install.sh)
+eww
+warpd
+rofi-greenclip
+betterlockscreen
+catppuccin-gtk-theme-macchiato
+catppuccin-sddm-theme-macchiato
+bibata-cursor-theme-bin
+ttf-hanazono
+vesktop-bin
+spotify
+brave-bin

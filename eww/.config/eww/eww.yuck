@@ -1,0 +1,100 @@
+;; Dashboard — toggled with Super+n (scripts/toggle.sh opens it on the focused monitor)
+
+(defpoll time :interval "5s" "date '+%H:%M'")
+(defpoll date :interval "60s" "date '+%A, %d %B'")
+(defpoll weather :interval "300s" "~/.config/hypr/scripts/lock-info.sh weather")
+(defpoll uptime :interval "60s" "uptime -p | sed 's/^up //'")
+(defpoll volume :interval "1s" :initial "0" "pamixer --get-volume")
+
+(defvar dash_tab 0)
+(defpoll gcal_yuck :interval "300s" :initial "(box)" "scripts/gcal.py")
+(defpoll month_yuck :interval "300s" :initial "(box)" "scripts/gcal.py month")   ; 0 home · 1 habits · 2 anki (toggle.sh habits|anki opens straight on a tab)
+(defpoll habits_yuck :interval "30s" :initial "(box)" :run-while {dash_tab == 1} "scripts/dash.py habits")
+(defpoll anki_yuck   :interval "15s" :initial "(box)" :run-while {dash_tab == 2} "scripts/dash.py anki")
+
+(deflisten title  :initial "Nothing playing" "playerctl --follow metadata --format '{{ title }}' 2>/dev/null || true")
+(deflisten artist :initial "" "playerctl --follow metadata --format '{{ artist }}' 2>/dev/null || true")
+(deflisten status :initial "Stopped" "playerctl --follow status 2>/dev/null || true")
+(deflisten art    :initial "" "scripts/art.sh")
+
+(defwidget profile []
+  (box :class "card profile" :orientation "v" :space-evenly false :spacing 10
+    (box :class "avatar" :style "background-image: url('${EWW_CONFIG_DIR}/assets/avatar.png');")
+    (label :class "user" :text "red@cardinalfox")
+    (label :class "dim" :text "up ${uptime}")))
+
+(defwidget clock []
+  (box :class "card clock" :orientation "v" :space-evenly false
+    (label :class "time" :text time)
+    (label :class "dim" :text date)
+    (label :class "weather" :text weather)))
+
+(defwidget ring [value icon cls]
+  (box :class "ring-box" :orientation "v" :space-evenly false :spacing 6
+    (circular-progress :class "ring ${cls}" :value value :thickness 8 :start-at 75 :width 84 :height 84
+      (label :class "ring-icon" :text icon))
+    (label :class "dim" :text "${round(value, 0)}%")))
+
+(defwidget stats []
+  (box :class "card stats" :spacing 14
+    (ring :value {EWW_CPU.avg} :icon "" :cls "cpu")
+    (ring :value {EWW_RAM.used_mem_perc} :icon "" :cls "ram")
+    (ring :value {EWW_DISK["/"].used_perc} :icon "󰋊" :cls "disk")))
+
+(defwidget music []
+  (box :class "card music" :space-evenly false :spacing 16
+    (box :class "art" :style {art != "" ? "background-image: url('${art}');" : ""})
+    (box :orientation "v" :space-evenly false :valign "center" :hexpand true :spacing 4
+      (label :class "song" :halign "start" :limit-width 28 :text title)
+      (label :class "dim" :halign "start" :limit-width 30 :text artist)
+      (box :class "controls" :halign "start" :spacing 18 :space-evenly false
+        (button :onclick "playerctl previous" "󰒮")
+        (button :class "play" :onclick "playerctl play-pause" {status == "Playing" ? "󰏤" : "󰐊"})
+        (button :onclick "playerctl next" "󰒭")))))
+
+(defwidget vol []
+  (box :class "card vol" :space-evenly false :spacing 12
+    (label :class "vol-icon" :text "󰕾")
+    (scale :class "slider" :hexpand true :min 0 :max 101 :value volume
+           :onchange "pamixer --set-volume {}")
+    (label :class "dim" :text "${volume}%")))
+
+(defwidget power []
+  (box :class "card power" :spacing 10
+    (button :class "lock"  :onclick "scripts/toggle.sh close; loginctl lock-session" "")
+    (button :class "sleep" :onclick "scripts/toggle.sh close; ~/.config/rofi/powermenu.sh suspend" "󰤄")
+    (button :class "boot"  :onclick "scripts/toggle.sh close; ~/.config/rofi/powermenu.sh reboot" "")
+    (button :class "off"   :onclick "scripts/toggle.sh close; ~/.config/rofi/powermenu.sh poweroff" "")))
+
+(defwidget tabs []
+  (box :class "tabs" :space-evenly false :spacing 6 :halign "start"
+    (button :class {dash_tab == 0 ? "tab active" : "tab"} :onclick "eww update dash_tab=0" "󰕮  home")
+    (button :class {dash_tab == 1 ? "tab active" : "tab"} :onclick "scripts/dash.py refresh habits; eww update dash_tab=1" "󰄲  habits")
+    (button :class {dash_tab == 2 ? "tab active" : "tab"} :onclick "scripts/dash.py refresh anki; eww update dash_tab=2" "󰘸  anki")))
+
+(defwidget home []
+  (box :space-evenly false :spacing 16
+    (box :orientation "v" :space-evenly false :spacing 16 :width 260
+      (profile) (power))
+    (box :orientation "v" :space-evenly false :spacing 16 :width 440
+      (clock) (music) (vol) (stats))
+    (box :orientation "v" :space-evenly false :spacing 16 :valign "start" :width 328
+      (literal :content month_yuck)
+      (literal :content gcal_yuck))))
+
+(defwidget dashboard []
+  (box :class "dashboard" :orientation "v" :space-evenly false :spacing 14
+    (tabs)
+    (stack :selected dash_tab :transition "slideleft" :same-size true
+      (home)
+      (literal :content habits_yuck)
+      (literal :content anki_yuck))))
+
+(defwindow dashboard
+  :monitor 0
+  :geometry (geometry :anchor "top center" :y "10px" :width "1100px" :height "490px")
+  :stacking "overlay"
+  :namespace "eww-dashboard"
+  :windowtype "dialog"
+  :wm-ignore true
+  (dashboard))

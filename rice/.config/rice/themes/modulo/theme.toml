@@ -1,0 +1,38 @@
+# Modulo (2086): Yuji, sixty-eight years on, in a white hood. Black ink and paper, a trace of hair pink.
+label = "六十八年後  modulo"
+
+[colors]
+bg      = "#0b0b0c"
+fg      = "#ecebe7"
+accent  = "#dcd9d2"   # paper        (was mauve)
+accent2 = "#e2a3a0"   # hair pink    (was pink)
+accent3 = "#8e8b86"   # pencil grey  (was blue)
+accent4 = "#f4f2ee"   # white hood   (was lavender)
+red     = "#d0605c"
+peach   = "#d39a7c"
+yellow  = "#d9c9a0"
+green   = "#a3b596"
+
+[text]
+nvim_title = "MODULO"
+nvim_kanji = "虎杖悠仁 · 二〇八六"
+nvim_quote = "Sixty-eight years later."
+lock_left = "虎杖悠仁"
+lock_right = "六十八年後"
+lock_placeholder = "二〇八六 — password"
+lock_greeting = "おかえり、$USER"
+cc_label = "六十八年後"
+cc_empty = "静 — nothing here"
+
+[wallpaper]
+mode = "per-monitor"
+DP-1     = { image = "~/Pictures/wallpapers/jjk/yuji/modulo-ultrawide.png" }
+HDMI-A-1 = { image = "~/Pictures/wallpapers/jjk/yuji/modulo-hood-6l5e1w.png", x = 0.66, y = 0.45, zoom = 1.0, mirror = true }
+DP-2     = { image = "~/Pictures/wallpapers/jjk/yuji/modulo-hood-6l5e1w.png", x = 0.66, y = 0.45 }
+default  = { image = "~/Pictures/wallpapers/jjk/yuji/modulo-hood-6l5e1w.png" }
+
+[avatar]
+image = "~/Pictures/wallpapers/jjk/yuji/modulo-hood-6l5e1w.png"
+x = 0.65
+y = 0.5
+zoom = 2.6

@@ -1,0 +1,62 @@
+[global]
+    monitor = 0
+    follow = keyboard
+    width = (280, 420)
+    height = (0, 200)
+    origin = top-right
+    offset = (16, 56)
+    notification_limit = 5
+    progress_bar = true
+    progress_bar_height = 8
+    progress_bar_frame_width = 0
+    progress_bar_corner_radius = 4
+    highlight = "#C6A0F6"
+    separator_height = 2
+    padding = 14
+    horizontal_padding = 16
+    frame_width = 2
+    frame_color = "#C6A0F6"
+    separator_color = frame
+    corner_radius = 10
+    gap_size = 8
+    font = Agave Nerd Font 12
+    markup = full
+    format = "<b>%s</b>\n%b"
+    alignment = left
+    icon_position = left
+    min_icon_size = 32
+    max_icon_size = 48
+    icon_corner_radius = 10
+    icon_theme = Papirus-Dark
+    enable_recursive_icon_lookup = true
+    mouse_left_click = do_action, close_current
+    mouse_right_click = close_all
+
+[urgency_low]
+    background = "#24273A"
+    foreground = "#CAD3F5"
+    timeout = 3
+
+[urgency_normal]
+    background = "#24273A"
+    foreground = "#CAD3F5"
+    timeout = 6
+
+[urgency_critical]
+    background = "#24273A"
+    foreground = "#CAD3F5"
+    frame_color = "#F5A97F"
+    timeout = 0
+
+[vol]
+    appname = vol
+    format = "<b>%s</b>"
+    timeout = 1500ms
+
+# track changes from ~/.local/bin/music-notify: big rounded cover, pink frame
+[music]
+    appname = music
+    min_icon_size = 96
+    max_icon_size = 96
+    frame_color = "#f5bde6"
+    format = "<b>%s</b>\n%b"

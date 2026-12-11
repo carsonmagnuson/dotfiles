@@ -1,0 +1,38 @@
+# Wanderer above the Sea of Fog (Friedrich, 1818): slate, fog and the wanderer's gold hair.
+label = "雲海  wanderer"
+
+[colors]
+bg      = "#1a1c20"
+fg      = "#e6e1d6"
+accent  = "#cfa968"   # gold     (was mauve)
+accent2 = "#d9c2a0"   # sand     (was pink)
+accent3 = "#8ea4b8"   # fog blue (was blue)
+accent4 = "#cdd5dc"   # mist     (was lavender)
+red     = "#c56a5a"
+peach   = "#c98f62"
+yellow  = "#d9c08a"
+green   = "#93a88c"
+
+[text]
+nvim_title = "WANDERER"
+nvim_kanji = "雲海の旅人"
+nvim_quote = "Wanderer above the Sea of Fog — Caspar David Friedrich, 1818."
+lock_left = "雲海"
+lock_right = "旅人"
+lock_placeholder = "霧の海 — password"
+lock_greeting = "おかえり、旅人"
+cc_label = "雲海の旅人"
+cc_empty = "霧 — nothing here"
+
+[wallpaper]
+mode = "per-monitor"
+DP-1     = { image = "~/Pictures/wallpapers/art/wanderer-above-the-sea-of-fog-ultrawide.jpg" }
+HDMI-A-1 = { image = "~/Pictures/wallpapers/art/wanderer-above-the-sea-of-fog-original.jpg", x = 0.0, y = 0.6, zoom = 2.6, blur = 3, dim = 0.1 }
+DP-2     = { image = "~/Pictures/wallpapers/art/wanderer-above-the-sea-of-fog-original.jpg", x = 1.0, y = 0.6, zoom = 2.6, blur = 3, dim = 0.1 }
+default  = { image = "~/Pictures/wallpapers/art/wanderer-above-the-sea-of-fog-original.jpg" }
+
+[avatar]
+image = "~/Pictures/wallpapers/art/wanderer-above-the-sea-of-fog-original.jpg"
+x = 0.5
+y = 0.36
+zoom = 3.5

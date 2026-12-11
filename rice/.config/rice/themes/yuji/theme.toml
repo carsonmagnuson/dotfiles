@@ -1,0 +1,38 @@
+# Yuji: the red stained-glass poster ("俺はもう皆と一緒にはいられない") with rooftop-sunset sides.
+label = "虎杖悠仁  yuji"
+
+[colors]
+bg      = "#140f10"
+fg      = "#f1e6dd"
+accent  = "#d8404a"   # hoodie red  (was mauve)
+accent2 = "#f2a7a5"   # hair pink   (was pink)
+accent3 = "#9a2430"   # poster red  (was blue)
+accent4 = "#f0cfc4"   # pale blush  (was lavender)
+red     = "#e0464f"
+peach   = "#e8906a"
+yellow  = "#e9c48a"
+green   = "#a5c08c"
+
+[text]
+nvim_title = "YUJI"
+nvim_kanji = "虎杖悠仁 · 黒閃"
+nvim_quote = "俺はもう皆と一緒にはいられない"
+lock_left = "虎杖悠仁"
+lock_right = "黒閃"
+lock_placeholder = "黒閃 — password"
+lock_greeting = "おかえり、$USER"
+cc_label = "虎杖悠仁"
+cc_empty = "黒閃 — nothing here"
+
+[wallpaper]
+mode = "per-monitor"
+DP-1     = { image = "~/Pictures/wallpapers/jjk/yuji/yuji-poster-ultrawide.png" }
+HDMI-A-1 = { image = "~/Pictures/wallpapers/jjk/yuji/yuji-l3k3my.jpg", x = 0.47 }
+DP-2     = { image = "~/Pictures/wallpapers/jjk/yuji/yuji-l3k3my.jpg", x = 0.92 }
+default  = { image = "~/Pictures/wallpapers/jjk/yuji/yuji-poster-ultrawide.png" }
+
+[avatar]
+image = "~/Pictures/wallpapers/jjk/yuji/yuji-l3k3my.jpg"
+x = 0.47
+y = 0.22
+zoom = 3.4

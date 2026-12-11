@@ -1,0 +1,16 @@
+#!/bin/bash
+# Toggle the scratchpad terminal, spawning it first if it isn't running
+if [ -n "$HYPRLAND_INSTANCE_SIGNATURE" ]; then
+  # a window rule parks class "dropdown" on special:dropdown
+  hyprctl clients | grep -q 'class: dropdown' || { kitty --class dropdown & disown; }
+  [ "$1" = "--spawn-only" ] && exit 0
+  hyprctl dispatch 'hl.dsp.workspace.toggle_special("dropdown")' >/dev/null
+  exit
+fi
+if ! xdotool search --class dropdown >/dev/null 2>&1; then
+  kitty --class dropdown &
+  [ "$1" = "--spawn-only" ] && exit 0
+  sleep 0.4
+fi
+[ "$1" = "--spawn-only" ] && exit 0
+i3-msg -q '[class="dropdown"] scratchpad show, move position center'

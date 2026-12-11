@@ -1,0 +1,44 @@
+/* Vimium: Catppuccin Macchiato link hints + Vomnibar.
+   Paste into Vimium Options → Show advanced options → "CSS for Vimium UI". */
+div > .vimiumHintMarker {
+  background: #C6A0F6 !important;
+  border: 1px solid #1E2030 !important;
+  border-radius: 5px !important;
+  box-shadow: 0 3px 8px rgba(17, 17, 27, 0.45) !important;
+  padding: 2px 5px !important;
+}
+div > .vimiumHintMarker span {
+  color: #1E2030 !important;
+  font: 700 12px "Agave Nerd Font", monospace !important;
+  text-shadow: none !important;
+}
+div > .vimiumHintMarker > .matchingCharacter { color: #6E738D !important; }
+
+#vomnibar {
+  background: #24273A !important;
+  border: 2px solid #C6A0F6 !important;
+  border-radius: 12px !important;
+  box-shadow: 0 10px 40px rgba(17, 17, 27, 0.6) !important;
+}
+#vomnibar input {
+  background: #1E2030 !important;
+  color: #CAD3F5 !important;
+  border: none !important;
+  border-radius: 8px !important;
+  font: 16px "Agave Nerd Font", monospace !important;
+}
+#vomnibar .vomnibarSearchArea { background: #24273A !important; border: none !important; }
+#vomnibar ul { background: #24273A !important; border-top: 1px solid #363A4F !important; }
+#vomnibar li { border-bottom: none !important; }
+#vomnibar li .vomnibarTopHalf, #vomnibar li .vomnibarBottomHalf { color: #CAD3F5 !important; }
+#vomnibar li .vomnibarSource { color: #A5ADCB !important; }
+#vomnibar li .vomnibarUrl { color: #8AADF4 !important; }
+#vomnibar li em, #vomnibar li .vomnibarTitle { color: #CAD3F5 !important; }
+#vomnibar li .vomnibarMatch { color: #C6A0F6 !important; font-weight: 700 !important; }
+#vomnibar li.vomnibarSelected { background: #363A4F !important; border-radius: 8px !important; }
+.vimiumHUD {
+  background: #24273A !important;
+  border: 1px solid #C6A0F6 !important;
+  border-radius: 8px !important;
+  color: #CAD3F5 !important;
+}

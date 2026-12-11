@@ -1,0 +1,8 @@
+URxvt.letterspace: 0
+URxvt.linespace: 0
+URxvt.geometry: 92x24
+URxvt.scrollBar: false
+URxvt.scrollBar_right: false
+URxvt.font: xft:Agave:pixelsize=12
+Xcursor.theme: Bibata-Modern-Ice
+Xcursor.size: 24

@@ -1,0 +1,308 @@
+// waybar — port of the polybar setup (one bar per monitor)
+[
+  {
+    "name": "main",
+    "output": ["!HDMI-A-1", "!DP-2", "*"],   // the ultrawide, and any screen that isn't one of the desk's side monitors (a laptop)
+    "layer": "top",
+    "position": "top",
+    "height": 34,
+    "margin-top": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "modules-left": [
+      "custom/arch",
+      "hyprland/workspaces",
+      "hyprland/submap",
+      "hyprland/window"
+    ],
+    "modules-center": [
+      "clock",
+      "custom/weather"
+    ],
+    "modules-right": [
+      "custom/cava",
+      "mpris",
+      "pulseaudio",
+      "bluetooth",
+      "cpu",
+      "memory",
+      "custom/vpn",
+      "network",
+      "idle_inhibitor",
+      "custom/notifications",
+      "custom/nightlight",
+      "tray"
+    ],
+    "custom/arch": {
+      "format": "",
+      "tooltip": false,
+      "on-click": "rofi -show drun"
+    },
+    "hyprland/workspaces": {
+      "format": "{icon}<span size=\"small\" rise=\"1000\"> {windows}</span>",
+      "format-icons": {
+        "1": "一",
+        "2": "二",
+        "3": "三",
+        "4": "四",
+        "5": "五",
+        "6": "六",
+        "7": "七",
+        "8": "八",
+        "9": "九",
+        "10": "十"
+      },
+      "on-click": "activate",
+      "sort-by-number": true,
+      "window-rewrite": {
+        "class<kitty|dropdown>": "󰆍",
+        "class<btop-mon>": "󰓅",
+        "class<yazi>": "󰉋",
+        "class<lazygit>": "󰊢",
+        "class<spotify-tui|spotify|Spotify>": "󰓇",
+        "class<brave-browser|Brave-browser|firefox>": "󰖟",
+        "class<discord|vesktop>": "󰙯",
+        "class<obsidian>": "󱓧",
+        "class<code|code-oss|Code>": "󰨞",
+        "class<steam|steam_app_.*>": "󰓓",
+        "class<org.pulseaudio.pavucontrol|pavucontrol>": "󰕾",
+        "class<swappy>": "󰄄"
+      },
+      "window-rewrite-default": "󰖯",
+      "window-rewrite-separator": " "
+    },
+    "hyprland/submap": {
+      "format": "{}"
+    },
+    "hyprland/window": {
+      "max-length": 60,
+      "separate-outputs": true
+    },
+    "clock": {
+      "format": " {:%a %d %b   %H:%M}",
+      "tooltip-format": "<tt>{calendar}</tt>",
+      "calendar": {
+        "mode": "month",
+        "format": {
+          "today": "<span color='#c6a0f6'><b>{}</b></span>",
+          "weekdays": "<span color='#8aadf4'>{}</span>"
+        }
+      },
+      "on-click": "~/.config/eww/scripts/toggle.sh"
+    },
+    "custom/cava": {
+      "exec": "~/.config/waybar/scripts/cava.sh",
+      "tooltip": false
+    },
+    "mpris": {
+      "format": "{status_icon} {artist} - {title}",
+      "status-icons": {
+        "playing": "󰐊",
+        "paused": "󰏤"
+      },
+      "max-length": 45,
+      "on-click": "playerctl play-pause"
+    },
+    "pulseaudio": {
+      "format": "{icon} {volume}%",
+      "format-muted": "󰝟 muted",
+      "format-icons": {
+        "default": [
+          "󰕿",
+          "󰖀",
+          "󰕾"
+        ]
+      },
+      "on-click": "~/.local/bin/audio-menu",
+      "on-scroll-up": "~/.local/bin/vol up",
+      "on-scroll-down": "~/.local/bin/vol down",
+      "on-click-right": "pavucontrol",
+      "on-click-middle": "~/.local/bin/vol mute",
+      "tooltip-format": "{desc}\nclick: outputs · middle: mute · right: mixer · scroll: volume"
+    },
+    "cpu": {
+      "format": " {usage}%",
+      "interval": 2
+    },
+    "memory": {
+      "format": " {percentage}%",
+      "interval": 3
+    },
+    "custom/vpn": {
+      "exec": "~/.config/waybar/scripts/vpn.sh",
+      "return-type": "json",
+      "interval": 5
+    },
+    "network": {
+      "format-ethernet": "󰈀 {bandwidthDownBytes}",
+      "format-disconnected": "󰖪 offline",
+      "interval": 3,
+      "tooltip-format": "{ifname} {ipaddr}"
+    },
+    "tray": {
+      "spacing": 8
+    },
+    "custom/weather": {
+      "exec": "~/.config/waybar/scripts/weather.py",
+      "return-type": "json",
+      "interval": 900,
+      "on-click": "~/.config/waybar/scripts/weather.py --open",
+      "tooltip": true
+    },
+    "idle_inhibitor": {
+      "format": "{icon}",
+      "format-icons": {
+        "activated": "󰅶",
+        "deactivated": "󰾪"
+      },
+      "tooltip-format-activated": "Caffeine: won't lock or sleep",
+      "tooltip-format-deactivated": "Caffeine off"
+    },
+    "custom/nightlight": {
+      "exec": "~/.config/waybar/scripts/nightlight.sh",
+      "return-type": "json",
+      "interval": 60,
+      "signal": 9,
+      "on-click": "~/.config/waybar/scripts/nightlight.sh toggle"
+    },
+    "custom/notifications": {
+      "exec": "swaync-client -swb",
+      "return-type": "json",
+      "escape": true,
+      "tooltip": false,
+      "format": "{icon}",
+      "format-icons": {
+        "notification": "󰂚<span foreground='#f5bde6'><sup></sup></span>",
+        "none": "󰂚",
+        "dnd-notification": "󰂛<span foreground='#f5bde6'><sup></sup></span>",
+        "dnd-none": "󰂛",
+        "inhibited-notification": "󰂚<span foreground='#f5bde6'><sup></sup></span>",
+        "inhibited-none": "󰂚",
+        "dnd-inhibited-notification": "󰂛<span foreground='#f5bde6'><sup></sup></span>",
+        "dnd-inhibited-none": "󰂛"
+      },
+      "on-click": "swaync-client -t -sw",
+      "on-click-right": "swaync-client -d -sw",
+      "on-click-middle": "swaync-client -C -sw"
+    },
+    "bluetooth": {
+      "format": "󰂯",
+      "format-disabled": "󰂲",
+      "format-off": "󰂲",
+      "format-connected": "󰂱 {device_alias}",
+      "format-connected-battery": "󰂱 {device_alias} {device_battery_percentage}%",
+      "tooltip-format": "{controller_alias}  ·  {num_connections} connected",
+      "tooltip-format-connected": "{device_enumerate}",
+      "tooltip-format-enumerate-connected": "{device_alias}",
+      "tooltip-format-enumerate-connected-battery": "{device_alias}  {device_battery_percentage}%",
+      "on-click": "kitty --class bluetui -e bluetui",
+      "on-click-right": "sh -c 'bluetoothctl show | grep -q \"Powered: yes\" && bluetoothctl power off || bluetoothctl power on'"
+    }
+  },
+  {
+    "name": "side",
+    "output": "HDMI-A-1",
+    "layer": "top",
+    "position": "top",
+    "height": 34,
+    "margin-top": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "modules-left": [
+      "hyprland/workspaces"
+    ],
+    "modules-right": [
+      "clock#side"
+    ],
+    "hyprland/workspaces": {
+      "format": "{icon}<span size=\"small\" rise=\"1000\"> {windows}</span>",
+      "format-icons": {
+        "1": "一",
+        "2": "二",
+        "3": "三",
+        "4": "四",
+        "5": "五",
+        "6": "六",
+        "7": "七",
+        "8": "八",
+        "9": "九",
+        "10": "十"
+      },
+      "on-click": "activate",
+      "sort-by-number": true,
+      "window-rewrite": {
+        "class<kitty|dropdown>": "󰆍",
+        "class<btop-mon>": "󰓅",
+        "class<yazi>": "󰉋",
+        "class<lazygit>": "󰊢",
+        "class<spotify-tui|spotify|Spotify>": "󰓇",
+        "class<brave-browser|Brave-browser|firefox>": "󰖟",
+        "class<discord|vesktop>": "󰙯",
+        "class<obsidian>": "󱓧",
+        "class<code|code-oss|Code>": "󰨞",
+        "class<steam|steam_app_.*>": "󰓓",
+        "class<org.pulseaudio.pavucontrol|pavucontrol>": "󰕾",
+        "class<swappy>": "󰄄"
+      },
+      "window-rewrite-default": "󰖯",
+      "window-rewrite-separator": " "
+    },
+    "clock#side": {
+      "format": " {:%H:%M}",
+      "tooltip": false
+    }
+  },
+  {
+    "name": "side",
+    "output": "DP-2",
+    "layer": "top",
+    "position": "top",
+    "height": 34,
+    "margin-top": 8,
+    "margin-left": 12,
+    "margin-right": 12,
+    "modules-left": [
+      "hyprland/workspaces"
+    ],
+    "modules-right": [
+      "clock#side"
+    ],
+    "hyprland/workspaces": {
+      "format": "{icon}<span size=\"small\" rise=\"1000\"> {windows}</span>",
+      "format-icons": {
+        "1": "一",
+        "2": "二",
+        "3": "三",
+        "4": "四",
+        "5": "五",
+        "6": "六",
+        "7": "七",
+        "8": "八",
+        "9": "九",
+        "10": "十"
+      },
+      "on-click": "activate",
+      "sort-by-number": true,
+      "window-rewrite": {
+        "class<kitty|dropdown>": "󰆍",
+        "class<btop-mon>": "󰓅",
+        "class<yazi>": "󰉋",
+        "class<lazygit>": "󰊢",
+        "class<spotify-tui|spotify|Spotify>": "󰓇",
+        "class<brave-browser|Brave-browser|firefox>": "󰖟",
+        "class<discord|vesktop>": "󰙯",
+        "class<obsidian>": "󱓧",
+        "class<code|code-oss|Code>": "󰨞",
+        "class<steam|steam_app_.*>": "󰓓",
+        "class<org.pulseaudio.pavucontrol|pavucontrol>": "󰕾",
+        "class<swappy>": "󰄄"
+      },
+      "window-rewrite-default": "󰖯",
+      "window-rewrite-separator": " "
+    },
+    "clock#side": {
+      "format": " {:%H:%M}",
+      "tooltip": false
+    }
+  }
+]

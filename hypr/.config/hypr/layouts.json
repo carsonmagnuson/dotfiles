@@ -1,0 +1,22 @@
+{
+  "_help": "Super+t opens this menu. Picking a layout gathers its apps onto their workspaces (opening any that aren't running). Picking it again closes only the apps it opened. 'login' = layout to apply automatically when Hyprland starts (empty = none). Workspaces: 1-4 centre, 5-7 left, 8-10 right. Optional per app: \"title\" / \"not_title\" regexes to pick one window of a multi-window app; no \"cmd\" = the window comes with another entry (Obsidian's popped-out graph opens with Obsidian).",
+  "login": "",
+  "layouts": {
+    "work": {
+      "label": "作業  work",
+      "apps": [
+        { "class": "^btop-mon$",          "cmd": "kitty --class btop-mon -o font_size=11 btop", "workspace": 8 },
+        { "class": "^(spotify|Spotify)$", "cmd": "spotify",                                    "workspace": 8 },
+        { "class": "^(obsidian|md\\.obsidian\\.Obsidian)$", "cmd": "obsidian",                                   "workspace": 5 },
+        { "class": "^brave-browser$",     "cmd": "brave",                                      "workspace": 1 }
+      ]
+    },
+    "chill": {
+      "label": "休憩  chill",
+      "apps": [
+        { "class": "^(spotify|Spotify)$", "cmd": "spotify", "workspace": 9 },
+        { "class": "^(vesktop|discord)$", "cmd": "vesktop", "workspace": 5 }
+      ]
+    }
+  }
+}
