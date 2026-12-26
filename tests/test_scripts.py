@@ -324,3 +324,19 @@ def test_a_waybar_bar_shows_on_unknown_screens():
     outputs = re.findall(r'"output":\s*(\[[^\]]*\]|"[^"]*")', src)
     lists = [json.loads(o) for o in outputs if o.startswith("[")]
     assert any(l[-1] == "*" and "!eDP-1" not in l for l in lists), outputs
+
+
+PROGRESS = REPO / "waybar/.config/waybar/scripts/progress.py"
+
+
+def test_progress_module_hidden_without_data_and_set_adds_a_project(tmp_path, fake_bin):
+    fake_bin("pkill", "")                                       # don't signal the real waybar
+    env = dict(os.environ, PROGRESS_FILE=str(tmp_path / "p.json"), PATH=f"{tmp_path / 'bin'}:{os.environ['PATH']}")
+    run = lambda *a: subprocess.run([str(PROGRESS), *a], capture_output=True, text=True, env=env, timeout=20)
+    assert json.loads(run().stdout)["text"] == ""               # no data: empty text, waybar hides it
+    assert run("set", "demo", "42", "a <note> & more").returncode == 0
+    run("set", "other", "150")
+    out = json.loads(run().stdout)
+    assert "other" in out["text"] and out["percentage"] == 100 and out["class"] == "done"   # last set first, clamped
+    assert "&lt;note&gt; &amp; more" in out["tooltip"]          # pango markup escaped
+    assert "demo" in out["tooltip"] and "42%" in out["tooltip"]

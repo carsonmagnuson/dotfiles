@@ -17,7 +17,8 @@
     ],
     "modules-center": [
       "clock",
-      "custom/weather"
+      "custom/weather",
+      "custom/progress"
     ],
     "modules-right": [
       "custom/cava",
@@ -157,6 +158,14 @@
       },
       "tooltip-format-activated": "Caffeine: won't lock or sleep",
       "tooltip-format-deactivated": "Caffeine off"
+    },
+    "custom/progress": {
+      "exec": "~/.config/waybar/scripts/progress.py",   // data: ~/.local/share/progress/projects.json (private)
+      "return-type": "json",
+      "interval": 300,
+      "signal": 11,                                     // progress.py set ... refreshes it at once
+      "on-click": "~/.config/waybar/scripts/progress.py --open",
+      "tooltip": true
     },
     "custom/nightlight": {
       "exec": "~/.config/waybar/scripts/nightlight.sh",

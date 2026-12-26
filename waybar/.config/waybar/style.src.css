@@ -33,7 +33,7 @@ window#waybar { background: transparent; color: @text; }
 #window      { color: @subtext; padding: 0 10px; }
 #clock       { color: @text; padding: 0 10px; }
 
-#custom-weather, #idle_inhibitor, #custom-notifications, #bluetooth, #custom-nightlight, #custom-cava, #mpris, #pulseaudio, #cpu, #memory, #custom-vpn, #network, #tray { padding: 0 9px; }
+#custom-weather, #custom-progress, #idle_inhibitor, #custom-notifications, #bluetooth, #custom-nightlight, #custom-cava, #mpris, #pulseaudio, #cpu, #memory, #custom-vpn, #network, #tray { padding: 0 9px; }
 #custom-cava { color: @mauve; }
 #mpris       { color: @pink; }
 #pulseaudio  { color: @blue; }
@@ -52,6 +52,8 @@ tooltip label { color: @text; }
 window#waybar.side .modules-center { background: transparent; border: none; padding: 0; }
 
 #custom-weather        { color: @peach; }
+#custom-progress       { color: @mauve; }
+#custom-progress.done  { color: @green; }
 #custom-weather.cold   { color: @blue; }
 #custom-weather.rain   { color: @teal; }
 #custom-weather.hot    { color: @red; }
