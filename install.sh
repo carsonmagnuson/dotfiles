@@ -68,6 +68,11 @@ if [ -z "${SKIP_SUDO:-}" ]; then
   sudo systemctl enable sddm.service ||
     echo "  couldn't enable sddm: disable the current display manager first (systemctl disable gdm, ...)"
   [ "$(getent passwd "$USER" | cut -d: -f7)" = /usr/bin/zsh ] || chsh -s /usr/bin/zsh
+  # tmux server at boot (linger: user services start without a desktop login), restored from the
+  # last save, plus a save every 10 minutes
+  loginctl enable-linger "$USER" || sudo loginctl enable-linger "$USER"
+  systemctl --user daemon-reload && systemctl --user enable tmux.service tmux-save.timer ||
+    echo "  couldn't enable the tmux user services (no user systemd?)"
 fi
 
 step "done. Things the public repo can't carry:"

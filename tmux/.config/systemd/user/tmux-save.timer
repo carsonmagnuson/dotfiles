@@ -1,0 +1,11 @@
+# Saves every 10 minutes, so a power cut loses at most that much layout. tmux-continuum's own
+# autosave only runs while a client's status bar is redrawing; this one doesn't need a client.
+[Unit]
+Description=Save tmux sessions every 10 minutes
+
+[Timer]
+OnBootSec=5min
+OnUnitActiveSec=10min
+
+[Install]
+WantedBy=timers.target

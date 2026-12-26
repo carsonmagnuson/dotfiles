@@ -1,0 +1,14 @@
+# tmux server started at login, or at boot with `loginctl enable-linger`, so the iPad (Blink/mosh)
+# finds session "main" waiting after a reboot or power cut. Restores the last tmux-resurrect save.
+[Unit]
+Description=tmux server with session "main", restored from the last save
+
+[Service]
+Type=oneshot
+RemainAfterExit=yes
+ExecStart=%h/.config/tmux/boot.sh
+ExecStop=-%h/.tmux/plugins/tmux-resurrect/scripts/save.sh quiet
+ExecStop=-/usr/bin/tmux kill-server
+
+[Install]
+WantedBy=default.target
