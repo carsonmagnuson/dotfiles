@@ -55,4 +55,12 @@ Item {
       anchors.fill: parent
     }
   }
+  // SDDM opens one window per screen and doesn't activate any of them, so typing went nowhere
+  // until you clicked. Activate the login screen's window; the password field already asks for
+  // focus inside it (PasswordField.qml: focus: true).
+  Timer {
+    interval: 300
+    running: root.isPrimary
+    onTriggered: if (root.Window.window) root.Window.window.requestActivate()
+  }
 }
