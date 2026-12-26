@@ -30,7 +30,7 @@ Discord/Vesktop always opens on workspace 5. btop starts on workspace 8 at login
 | `Super+f` | Fullscreen |
 | `Super+Shift+q` | Close window |
 | `Super+Shift+Space` | Toggle floating |
-| `Super+Space` | Switch focus between tiled / floating |
+| `Super+Alt+Space` | Switch focus between tiled / floating |
 | `Super+w` / `Super+s` / `Super+e` | Tabbed / stacked / split layout |
 | `Super+;` / `Super+Shift+v` | Force horizontal / vertical split (autotiling usually decides) |
 | `Super+a` | Focus parent container |
@@ -38,11 +38,11 @@ Discord/Vesktop always opens on workspace 5. btop starts on workspace 8 at login
 
 ## Launchers (rofi)
 
-Inside rofi: type to fuzzy-search, `Ctrl+j/k` to move, `Tab` to switch mode, `Esc` to close.
+Inside rofi: type to fuzzy-search, `Ctrl+j/k` or `Ctrl+n/p` to move, `Tab` to switch mode, `Esc` to close.
 
 | Key | Action |
 |---|---|
-| `Super+d` | App launcher |
+| `Super+d` or `Super+Space` | App launcher |
 | `Super+Tab` | Switch to any open window |
 | `Super+v` | Clipboard history (greenclip) |
 | `Super+c` | Calculator |
@@ -50,6 +50,7 @@ Inside rofi: type to fuzzy-search, `Ctrl+j/k` to move, `Tab` to switch mode, `Es
 | `Super+Escape` | Power menu: lock, suspend, reboot, poweroff, exit (asks to confirm all but lock) |
 | `` Super+` `` | Dropdown terminal (toggle) |
 | `Super+Return` | Terminal (kitty) |
+| `Super+Shift+Return` | Terminal attached to tmux session `main` (same session as the iPad) |
 
 ## Apps
 
@@ -112,6 +113,8 @@ Tip: put mouse keys on a Voyager layer in Oryx as a backup.
 
 Prefix = `Ctrl+b`. Press it, let go, then the key.
 
+Session `main` starts at boot (even before you log in) with the windows from the last save; a save runs every 10 minutes and at shutdown. `Super+Shift+Return` opens kitty attached to it; elsewhere (Blink) use `tmux new -A -s main`.
+
 | Key | Action |
 |---|---|
 | `prefix c` | New window |
@@ -127,6 +130,9 @@ Prefix = `Ctrl+b`. Press it, let go, then the key.
 | `prefix s` / `prefix w` | Pick session / pick window from a tree |
 | `prefix $` | Rename session |
 | `prefix [` | Copy mode: move with vim keys, `v` select, `y` copy, `q` quit |
+| `prefix ]` | Paste tmux's latest copy (also gets nvim yanks) |
+| `prefix Ctrl+←/→/↑/↓` | Resize pane 1 cell (repeatable); `prefix Alt+arrow` = 5 cells |
+| nvim `y` inside tmux | Copies to the attached terminal's clipboard (OSC 52; works from Blink on the iPad) |
 | `prefix Ctrl+l` | Clear the screen (plain `Ctrl+l` moves to the right pane) |
 | `prefix r` | Reload `~/.tmux.conf` |
 | `prefix Ctrl+s` / `prefix Ctrl+r` | Save / restore all sessions (also autosaved every 15 min) |
@@ -161,7 +167,7 @@ Everything above works the same in Hyprland, except:
 | `Super+e` | Toggle split | Flip split direction of the focused pair |
 | `Super+m` | — | Maximize (keeps bar and gaps) |
 | `Super+Shift+p` | — | Play / pause (`Super+p` pins a floating window) |
-| `Super+Space` | Focus tiled/floating | Cycle through floating windows |
+| `Super+Alt+Space` | Focus tiled/floating | Cycle through floating windows |
 | `Super+Shift+s` / `Print` | flameshot | Region screenshot: **copied to the clipboard straight away**, then opens in swappy to annotate or save (Esc closes it) |
 | `Super+v` | greenclip | cliphist (same rofi picker) |
 | `Super+Shift+r` | Restart i3 | — (`Super+Shift+c` reloads; most changes apply on save anyway) |
@@ -190,6 +196,20 @@ Bar icons (Hyprland, centre screen):
 
 Stuck in resize mode or something broken: `Ctrl+Alt+F3` for a TTY, log in, `pkill Hyprland`, then pick i3 at the login screen.
 
+## nvim
+
+Leader = `Space`.
+
+| Key | Action |
+|---|---|
+| `Space f` | Format file (ruff for Python) |
+| `Space hh` | Harpoon: mark current file |
+| `Space hm` | Harpoon: menu of marks (`dd` to remove, reorder lines, `Enter` to open) |
+| `Space ha` / `hs` / `hd` | Harpoon: jump to mark 1 / 2 / 3 |
+| `Space hn` / `hp` | Harpoon: next / previous mark |
+| `Space pv` | File tree (nvim-tree) at the current file; `Ctrl+h/j/k/l` leave it like any split |
+| `i` in the file tree | File info popup (nvim-tree's default `Ctrl+k`, moved so `Ctrl+k` navigates) |
+
 ## Shell (zsh)
 
 | Key / command | Action |
@@ -198,6 +218,7 @@ Stuck in resize mode or something broken: `Ctrl+Alt+F3` for a TTY, log in, `pkil
 | `Ctrl+r` | Fuzzy history search (fzf) |
 | `Ctrl+t` / `Alt+c` | Fuzzy-insert file path / cd into directory |
 | `Esc` | Vi normal mode (prompt turns `❮`) |
+| `Esc` in Python REPL / bash | Same vi keys via `~/.inputrc` (prompt starts `:` in normal mode, `+` in insert) |
 | `z <part of dir>` | Jump to a frequently used directory (zoxide) |
 | `ll` / `lt` | Long listing with git status / tree view |
 | `y` | yazi; quitting with `q` leaves you in the directory you browsed to |
@@ -212,6 +233,7 @@ Stuck in resize mode or something broken: `Ctrl+Alt+F3` for a TTY, log in, `pkil
 | i3 | `~/.config/i3/config`, monitors + wallpaper in `~/.config/i3/display_setup.sh` |
 | Hyprland | `~/.config/hypr/hyprland.lua`, lock `hyprlock.conf`, idle `hypridle.conf` |
 | Bar | `~/.config/polybar/config.ini` (i3), `~/.config/waybar/` (Hyprland) |
+| Project progress (bar, next to the weather; Hyprland) | data `~/.local/share/progress/projects.json`; `~/.config/waybar/scripts/progress.py set NAME PERCENT [NOTE]` updates it; hover = details, click = open the project |
 | Launcher | `~/.config/rofi/config.rasi`, `~/.config/rofi/powermenu.sh` |
 | Notifications | `~/.config/dunst/dunstrc` |
 | Compositor | `~/.config/picom.conf` |

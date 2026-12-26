@@ -3,6 +3,7 @@
 Arch + i3 (X11) **and** Hyprland (Wayland) side by side, pick one at the login screen. Catppuccin Macchiato everywhere. Managed with GNU Stow: each top-level folder is a package whose contents mirror `~`.
 
 Keybinds: see [SHORTCUTS.md](SHORTCUTS.md).
+Rebuilding everything from scratch (tmux service, iPad remote access, dev tools, projects): see [SETUP.md](SETUP.md).
 
 ## Install
 

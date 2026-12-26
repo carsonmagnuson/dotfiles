@@ -10,3 +10,4 @@ ttf-hanazono
 vesktop-bin
 spotify
 brave-bin
+claude-code

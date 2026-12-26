@@ -92,3 +92,8 @@ papirus-icon-theme
 ttf-agave-nerd
 ttf-nerd-fonts-symbols
 noto-fonts-emoji
+# remote access + dev tooling (see SETUP.md)
+openssh
+tailscale
+mosh
+nix
