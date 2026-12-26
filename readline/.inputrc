@@ -1,0 +1,8 @@
+# readline (Python REPL, bash, psql, ...): vi keys like zsh's `bindkey -v`.
+# Esc = normal mode (0 ^ $ w b dd ...), i/a = back to insert.
+$include /etc/inputrc
+set editing-mode vi
+set keyseq-timeout 10
+set show-mode-in-prompt on
+set vi-ins-mode-string "+"
+set vi-cmd-mode-string ":"

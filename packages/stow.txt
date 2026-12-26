@@ -27,3 +27,4 @@ spotify
 nwg-dock
 swaync
 rice
+readline

@@ -76,5 +76,22 @@ function y() {
   rm -f -- "$tmp"
 }
 alias lg='lazygit'
+# tmux panes opened over SSH (iPad) have no DISPLAY/WAYLAND_DISPLAY, and after a Hyprland restart the old
+# HYPRLAND_INSTANCE_SIGNATURE goes stale. Before each prompt inside tmux, point them at the live desktop.
+_desktop_env() {
+  local rt=${XDG_RUNTIME_DIR:-/run/user/$UID} sock x
+  if [[ -z $WAYLAND_DISPLAY || ! -S $rt/$WAYLAND_DISPLAY ]]; then
+    sock=( $rt/wayland-<->(N=om[1]) ); [[ -n $sock ]] && export WAYLAND_DISPLAY=${sock:t}
+  fi
+  if [[ -z $DISPLAY || ! -O /tmp/.X11-unix/X${${DISPLAY#:}%%.*} ]]; then
+    x=( /tmp/.X11-unix/X<->(N=U) ); [[ -n $x ]] && export DISPLAY=:${x[-1]:t:s/X/}
+  fi
+  if [[ -z $HYPRLAND_INSTANCE_SIGNATURE || ! -d $rt/hypr/$HYPRLAND_INSTANCE_SIGNATURE ]]; then
+    for sock in $rt/hypr/*/.socket.sock(N=om); do
+      export HYPRLAND_INSTANCE_SIGNATURE=${sock:h:t}; break
+    done
+  fi
+}
+[[ -n $TMUX ]] && { autoload -Uz add-zsh-hook; add-zsh-hook precmd _desktop_env; }
 # syntax highlighting must be sourced last
 [ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
