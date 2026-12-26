@@ -33,9 +33,10 @@ return {
 				"toml",
 			})
 
-      -- autindent for js and ts
+      -- treesitter indent for js/ts, and for python: Vim's python indent counts brackets inside
+      -- strings (e.g. '(N') as open when treesitter has replaced the old syntax highlighting
 			vim.api.nvim_create_autocmd("FileType", {
-				pattern = { "typescriptreact", "javascriptreact" },
+				pattern = { "typescriptreact", "javascriptreact", "python" },
 				callback = function()
 					vim.bo.indentexpr = "v:lua.require'nvim-treesitter'.indentexpr()"
 				end,

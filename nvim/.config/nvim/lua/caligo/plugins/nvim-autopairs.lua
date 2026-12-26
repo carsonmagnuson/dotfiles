@@ -11,6 +11,7 @@ return {
     -- configure autopairs
     autopairs.setup({
       check_ts = true, -- enable treesitter
+      enable_bracket_in_quote = false, -- no auto ")" when typing inside quotes, e.g. "(N"
       ts_config = {
         lua = { "string" }, -- don't add pairs in lua string treesitter nodes
         javascript = { "template_string" }, -- don't add pairs in javscript template_string treesitter nodes

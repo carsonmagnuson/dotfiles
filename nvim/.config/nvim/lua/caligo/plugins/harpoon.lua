@@ -1,43 +1,25 @@
+-- harpoon 2 (the old master branch uses the BufModifiedSet event, which nvim 0.13 removed, so its menu errored).
+-- Same keys as before.
 return {
 	"ThePrimeagen/harpoon",
+	branch = "harpoon2",
 	dependencies = {
 		"nvim-lua/plenary.nvim",
 	},
 	config = function()
-		-- set keymaps
-		local keymap = vim.keymap -- for conciseness
-		local ui = require("harpoon.ui")
+		local harpoon = require("harpoon")
+		harpoon:setup()
 
-		-- stole these from josean, could modify them to match what I have from primeagen but I like the example of the different way to do things.
-		keymap.set(
-			"n",
-			"<leader>hh",
-			"<cmd>lua require('harpoon.mark').add_file()<cr>",
-			{ desc = "Mark file with harpoon" }
-		)
-		keymap.set(
-			"n",
-			"<leader>hn",
-			"<cmd>lua require('harpoon.ui').nav_next()<cr>",
-			{ desc = "Go to next harpoon mark" }
-		)
-		keymap.set(
-			"n",
-			"<leader>hp",
-			"<cmd>lua require('harpoon.ui').nav_prev()<cr>",
-			{ desc = "Go to previous harpoon mark" }
-		)
+		local map = function(lhs, fn, desc)
+			vim.keymap.set("n", lhs, fn, { desc = desc })
+		end
 
-		-- ThePrimeagen style mapping
-		keymap.set("n", "<leader>hm", ui.toggle_quick_menu)
-		keymap.set("n", "<leader>ha", function()
-			ui.nav_file(1)
-		end)
-		vim.keymap.set("n", "<leader>hs", function()
-			ui.nav_file(2)
-		end)
-		vim.keymap.set("n", "<leader>hd", function()
-			ui.nav_file(3)
-		end)
+		map("<leader>hh", function() harpoon:list():add() end, "Harpoon: mark file")
+		map("<leader>hm", function() harpoon.ui:toggle_quick_menu(harpoon:list()) end, "Harpoon: menu")
+		map("<leader>hn", function() harpoon:list():next() end, "Harpoon: next mark")
+		map("<leader>hp", function() harpoon:list():prev() end, "Harpoon: previous mark")
+		map("<leader>ha", function() harpoon:list():select(1) end, "Harpoon: mark 1")
+		map("<leader>hs", function() harpoon:list():select(2) end, "Harpoon: mark 2")
+		map("<leader>hd", function() harpoon:list():select(3) end, "Harpoon: mark 3")
 	end,
 }

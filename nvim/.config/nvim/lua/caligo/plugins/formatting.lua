@@ -19,21 +19,23 @@ return {
 				markdown = { "prettier" },
 				graphql = { "prettier" },
 				lua = { "stylua" },
-				python = { "isort", "black" },
+				-- ruff when it's on PATH (a project's nix shell has it; it reads pyproject.toml), else isort + black
+				python = function(bufnr)
+					if conform.get_formatter_info("ruff_format", bufnr).available then
+						return { "ruff_organize_imports", "ruff_format" }
+					end
+					return { "isort", "black" }
+				end,
 			},
 			format_on_save = false,
 		})
 
 		vim.keymap.set({ "n", "v" }, "<leader>f", function()
 			conform.format({
-				lsp_fallback = true,
+				lsp_format = "fallback",
 				async = false,
-				timeout_ms = 1000,
+				timeout_ms = 3000,
 			})
-		end, { desc = "Format file or range (in visual mode)" })
-
-		vim.keymap.set("n", "<leader>f", vim.lsp.buf.format, { 
-      desc = "Format buffer (in normal mode)" 
-    })
+		end, { desc = "Format file (or selection in visual mode)" })
 	end,
 }

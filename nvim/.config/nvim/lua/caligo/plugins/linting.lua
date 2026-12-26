@@ -11,7 +11,9 @@ return {
       javascriptreact = { "eslint_d" },
       typescriptreact = { "eslint_d" },
       svelte = { "eslint_d" },
-      python = { "pylint" },
+      -- ruff when it's on PATH (e.g. nvim started inside a project's nix shell / venv): it reads the
+      -- project's pyproject.toml, so the editor shows exactly what `ruff check` reports. Else pylint.
+      python = vim.fn.executable("ruff") == 1 and { "ruff" } or { "pylint" },
     }
 
     -- Mason's pylint lives in its own venv and can't see a project's packages. When nvim is started
