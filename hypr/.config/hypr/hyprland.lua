@@ -128,6 +128,8 @@ hl.config({
     binds = { workspace_back_and_forth = true },
     input = {
         kb_layout = "us",
+        repeat_delay = 250,        -- ms held before a key starts repeating (default 600)
+        repeat_rate = 30,          -- repeats per second once it does (default 25)
         follow_mouse = 2,          -- like i3's focus_follows_mouse no: click to focus
     },
     cursor = { inactive_timeout = 5, hide_on_key_press = true },
@@ -196,7 +198,7 @@ hl.bind(mod .. " + F",             hl.dsp.window.fullscreen({ action = "toggle",
 hl.bind(mod .. " + M",             hl.dsp.window.fullscreen({ action = "toggle", mode = "maximized" }))
 hl.bind(mod .. " + SHIFT + Q",     hl.dsp.window.close())
 hl.bind(mod .. " + SHIFT + space", hl.dsp.window.float({ action = "toggle" }))
-hl.bind(mod .. " + space",         hl.dsp.window.cycle_next({ floating = true }))
+hl.bind(mod .. " + ALT + space",   hl.dsp.window.cycle_next({ floating = true }))
 hl.bind(mod .. " + E",             hl.dsp.layout("togglesplit"))
 hl.bind(mod .. " + P",             hl.dsp.window.pin({ action = "toggle" }))
 -- tabs: Super+w turns the window into a tab group, Super+[ / ] switch tabs
@@ -227,7 +229,10 @@ hl.bind(mod .. " + SHIFT + minus", hl.dsp.window.move({ workspace = "special:scr
 
 -- ── Launchers ─────────────────────────────────────────────────────
 hl.bind(mod .. " + Return", hl.dsp.exec_cmd(terminal))
+-- kitty attached to tmux session "main" (shared with the iPad over mosh; started at boot by tmux.service)
+hl.bind(mod .. " + SHIFT + Return", hl.dsp.exec_cmd(terminal .. " -e tmux new -A -s main"))
 hl.bind(mod .. " + D",      hl.dsp.exec_cmd("rofi -show drun"))
+hl.bind(mod .. " + space",  hl.dsp.exec_cmd("rofi -show drun"))   -- same app launcher, Spotlight-style key
 hl.bind(mod .. " + Tab",    hl.dsp.exec_cmd("rofi -show window"))
 hl.bind(mod .. " + V",      hl.dsp.exec_cmd(scripts .. "/clipboard.sh"))
 hl.bind(mod .. " + C",      hl.dsp.exec_cmd("rofi -show calc -modi calc -no-show-match -no-sort"))
