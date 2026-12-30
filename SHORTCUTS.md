@@ -265,3 +265,13 @@ Spotify desktop app opens on workspace 6. Track changes pop a notification with 
 
 Bar icon 󰂯: click opens `bluetui` (pair/connect with the keyboard), right-click turns Bluetooth on/off.
 Also a button in the notification sidebar (`Super+a`). Paired speakers reconnect on their own when switched on.
+
+## TV terminal (Raspberry Pi)
+
+| Keys | Action |
+|---|---|
+| `Super+Enter` | Desktop tmux `main`, full screen (Tailscale first, then home network) |
+| `Super+W` | Wi-Fi picker (`nmtui`): arrows, Enter, type password, Esc |
+| `Super+B` | Brave on a page that triggers hotel/cafe login screens |
+| `Ctrl+Alt+T` | Terminal on the Pi itself (Pi OS default) |
+| `Ctrl+=` / `Ctrl+-` | Bigger / smaller font in the TV terminal (foot) |

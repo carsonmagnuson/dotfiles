@@ -67,6 +67,8 @@ tmux attach -t main
 ```
 
 Don't run `systemctl --user stop tmux` from inside tmux: stopping the service kills the server.
+Don't add the **tmux-continuum** plugin: on every config load it runs `systemctl --user disable tmux.service`
+(its own boot unit has the same name), which deletes this service. `tmux-save.timer` does the saving instead.
 Desktop terminals attach with `Super+Shift+Return` (kitty into `main`).
 
 ## 5. Remote access from the iPad
@@ -105,6 +107,104 @@ Notes:
   `DISPLAY`, `WAYLAND_DISPLAY` and `HYPRLAND_INSTANCE_SIGNATURE` so GUI and `hyprctl` commands still work.
 - Start Claude Code **inside tmux** so a session can be picked up from the iPad.
 - BIOS "restore on AC power loss" (set it on in firmware) brings the machine back after a power cut.
+
+## 5b. TV terminal (Raspberry Pi, works from any network)
+
+A Raspberry Pi plugged into a TV opens the desktop's tmux session `main` full screen. It works at home and
+anywhere else with Wi-Fi (or a phone hotspot), keyboard only. Tested on a Pi 4 with Raspberry Pi OS 13
+(trixie, labwc desktop, NetworkManager). Placeholders: `<pi-user>`, `<desktop-user>`, `<desktop-ts-ip>`
+(the desktop's Tailscale address, `tailscale ip -4`), `<desktop-lan-ip>`, `<home-subnet>` (e.g. `192.168.x.0/24`).
+
+**On the Pi:**
+
+```bash
+sudo apt install foot mosh
+# Tailscale from its own repo (not in Debian); swap "trixie" for the Pi OS release
+curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.noarmor.gpg | \
+  sudo tee /usr/share/keyrings/tailscale-archive-keyring.gpg >/dev/null
+curl -fsSL https://pkgs.tailscale.com/stable/debian/trixie.tailscale-keyring.list | \
+  sudo tee /etc/apt/sources.list.d/tailscale.list
+sudo apt update && sudo apt install tailscale
+sudo systemctl enable --now tailscaled
+sudo tailscale up --hostname=pi-tv           # prints a login link; same account as the desktop
+```
+
+In the Tailscale admin console, turn on **Disable key expiry** for the Pi and the desktop. Otherwise they
+get logged out after ~6 months, and you find out while away from home. (Optional for the iPad.)
+
+NetworkManager settings (files in `/etc/NetworkManager/conf.d/`, then `sudo nmcli general reload conf`):
+
+```ini
+# 99-tailscale-unmanaged.conf: keeps tailscale0 out of nmtui. Deactivating it there leaves it down
+# with no address: tailscale ping still works but nothing connects, until `systemctl restart tailscaled`.
+[keyfile]
+unmanaged-devices=interface-name:tailscale0
+
+# 98-wifi-powersave-off.conf: Wi-Fi power saving adds latency (ping 42 -> 5.6 ms off). Applies to all networks.
+[connection]
+wifi.powersave = 2
+```
+
+SSH key from the Pi to the desktop (no passphrase, used only by the Pi):
+
+```bash
+ssh-keygen -t ed25519 -N "" -C "pi-tv->desktop" -f ~/.ssh/id_ed25519
+```
+
+On the desktop, add its public key to `~/.ssh/authorized_keys`, limited to the home network and Tailscale:
+
+```
+from="<home-subnet>,100.64.0.0/10" ssh-ed25519 AAAA... pi-tv->desktop
+```
+
+`100.64.0.0/10` is Tailscale's address range: only devices signed into your own Tailscale account have
+those addresses. Then from the Pi, `ssh <desktop-user>@<desktop-lan-ip>` and `ssh <desktop-user>@<desktop-ts-ip>`
+once each to save the host key (compare the fingerprint with the desktop's).
+
+`~/.local/bin/desktop-tmux` (Tailscale first, then the home address; shows a hint if neither answers):
+
+```sh
+#!/bin/sh
+TS=<desktop-ts-ip>
+LAN=<desktop-lan-ip>
+reach() { timeout 3 bash -c "</dev/tcp/$1/22" 2>/dev/null; }
+if reach "$TS"; then HOST=$TS
+elif reach "$LAN"; then HOST=$LAN
+else
+  exec foot --fullscreen --title "desktop tmux" sh -c "echo; echo \"  Cannot reach the desktop.\"; echo \"  Super+W: connect to Wi-Fi.  Super+B: browser (for hotel/cafe login pages).\"; echo \"  Then Super+Enter again.  (Press Enter to close.)\"; read x"
+fi
+exec foot --fullscreen --title "desktop tmux" mosh "<desktop-user>@$HOST" -- tmux new -A -s main
+```
+
+`~/.local/bin/wifi-setup`:
+
+```sh
+#!/bin/sh
+exec foot --fullscreen --title "wifi" sudo nmtui connect
+```
+
+`chmod +x` both. Keybinds go inside `<keyboard>` in `~/.config/labwc/rc.xml` (keep `<default/>` so the Pi
+OS defaults stay); reload with `pkill -HUP -x labwc`:
+
+```xml
+<keybind key="W-Return"><action name="Execute" command="/home/<pi-user>/.local/bin/desktop-tmux"/></keybind>
+<keybind key="W-w"><action name="Execute" command="/home/<pi-user>/.local/bin/wifi-setup"/></keybind>
+<keybind key="W-b"><action name="Execute" command="brave-browser http://neverssl.com"/></keybind>
+```
+
+Also used: `~/.config/foot/foot.ini` with `font=agave Nerd Font:size=22`, `pad=12x12` and the Catppuccin
+Macchiato colours (same values as kitty); a `~/Desktop/desktop-tmux.desktop` icon running the launcher. The TV
+runs at 3840x2160 @ 30 Hz.
+
+Notes:
+- **Wi-Fi passwords must be stored system-wide.** A network first added from the Pi's desktop keeps its
+  password in the desktop user's keyring, which `sudo nmtui` can't read ("secrets were required but not
+  provided"). Fix: `sudo nmcli con delete "<network>"` then `sudo nmcli --ask dev wifi connect "<network>"`.
+  Networks added with Super+W are stored system-wide already.
+- Before travelling, save the phone hotspot with Super+W at home.
+- If the Pi is lost: remove it in the Tailscale admin console and delete its line from `authorized_keys`.
+- tmux resizes to the most recently active client (`window-size latest`), so the desktop's tmux can shrink
+  while the TV is attached.
 
 ## 6. Dev tools
 
