@@ -93,5 +93,10 @@ _desktop_env() {
   fi
 }
 [[ -n $TMUX ]] && { autoload -Uz add-zsh-hook; add-zsh-hook precmd _desktop_env; }
+# Warn if the tmux boot service has been disabled (its link has vanished twice; then tmux won't start
+# after a reboot or power cut). Checks a file, no systemctl call, so it costs nothing per shell.
+[[ -e ~/.config/systemd/user/default.target.wants/tmux.service ]] ||
+  print -P "%F{yellow}warning:%f tmux.service is not enabled, so tmux won't start at boot. Fix: %Bcd ~/Documents/Msc/dotfiles && stow -R tmux && systemctl --user daemon-reload && systemctl --user enable tmux.service%b"
+
 # syntax highlighting must be sourced last
 [ -r /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && source /usr/share/zsh/plugins/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
